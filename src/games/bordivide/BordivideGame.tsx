@@ -16,7 +16,6 @@ import {
   type CountryMeta,
 } from "./pairs";
 
-const TOTAL_ROUNDS = 5;
 const CANVAS_W = 700;
 const CANVAS_H = 420;
 
@@ -96,12 +95,14 @@ function createHatchPattern(
 export function BordivideGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
+  const totalRounds = roundCount;
   const pairs = useMemo(
-    () => seededShuffle(BORDER_PAIRS, `bordivide:${seed}`).slice(0, TOTAL_ROUNDS),
-    [seed]
+    () => seededShuffle(BORDER_PAIRS, `bordivide:${seed}`).slice(0, totalRounds),
+    [seed, totalRounds]
   );
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -464,7 +465,7 @@ export function BordivideGame({
   }, [phase, userPoints, geomData, projectedBorder, projection, currentPair]);
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       setRoundIdx((i) => i + 1);
       setUserPoints([]);
       setPhase("drawing");
@@ -474,11 +475,11 @@ export function BordivideGame({
       setConnectors([]);
     } else {
       const avgScore = Math.round(
-        roundDetails.reduce((s, r) => s + r.score, 0) / TOTAL_ROUNDS
+        roundDetails.reduce((s, r) => s + r.score, 0) / totalRounds
       );
       const avgKm = Math.round(
         roundDetails.reduce((s, r) => s + parseInt(r.metric ?? "0", 10), 0) /
-          TOTAL_ROUNDS
+          totalRounds
       );
       const durationMs = Date.now() - startedAtRef.current;
 
@@ -496,6 +497,7 @@ export function BordivideGame({
           .join(""),
         answerRevealed: `Erreur moyenne : ${avgKm} km (${avgScore}/1000)`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -507,7 +509,7 @@ export function BordivideGame({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="rounded-lg border-2 border-[#1F6F54] bg-[#FFFDF8] px-3 py-1 font-mono text-xs font-bold text-[#1F6F54]">
-            FRONTIÈRE {roundIdx + 1}/{TOTAL_ROUNDS}
+            FRONTIÈRE {roundIdx + 1}/{totalRounds}
           </span>
           {playerName ? (
             <span className="rounded-lg border border-[#C9C0AA] bg-[#ECE6D8] px-2.5 py-1 text-xs font-semibold text-[#5C5647]">
@@ -563,7 +565,7 @@ export function BordivideGame({
       {phase === "revealed" ? (
         <GameContinueBar
           label={
-            roundIdx + 1 < TOTAL_ROUNDS
+            roundIdx + 1 < totalRounds
               ? "Manche suivante"
               : "Voir le score final"
           }

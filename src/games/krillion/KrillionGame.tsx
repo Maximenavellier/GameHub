@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Lightbulb, Sparkles, XCircle } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
-import { seededPick } from "@/lib/seed";
+import { seededShuffle } from "@/lib/seed";
 import { sfx } from "@/lib/sfx";
 import { GameContinueBar } from "@/components/play/GameContinueBar";
 import puzzlesData from "./puzzles.json";
@@ -39,21 +39,42 @@ const THEME_BADGE_COLORS: Record<string, string> = {
   Gastronomie: "#FB923C",
 };
 
-/** Sélectionne 1 énigme par thème (7 manches au total) de façon déterministe */
-function pickSevenThemePuzzles(seed: string): KrillionPuzzle[] {
-  return THEMES.map((theme) => {
-    const pool = ALL_PUZZLES.filter((p) => p.theme === theme);
-    return seededPick(pool, `krillion:${seed}:${theme}`);
-  });
+/** Sélectionne N énigmes uniques (5 ou 10) en alternant les thèmes */
+function pickThemePuzzles(seed: string, count: number): KrillionPuzzle[] {
+  const orderedThemes = seededShuffle([...THEMES], `krillion-themes:${seed}`);
+  const pools = new Map<string, KrillionPuzzle[]>();
+  for (const theme of THEMES) {
+    pools.set(
+      theme,
+      seededShuffle(
+        ALL_PUZZLES.filter((p) => p.theme === theme),
+        `krillion:${seed}:${theme}`
+      )
+    );
+  }
+  const picked: KrillionPuzzle[] = [];
+  for (let i = 0; i < count; i++) {
+    const theme = orderedThemes[i % orderedThemes.length];
+    const pool = pools.get(theme) ?? [];
+    const tier = Math.floor(i / orderedThemes.length);
+    if (pool.length > 0) {
+      picked.push(pool[tier % pool.length]);
+    }
+  }
+  return picked;
 }
 
 export function KrillionGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
-  const puzzles = useMemo(() => pickSevenThemePuzzles(seed), [seed]);
+  const puzzles = useMemo(
+    () => pickThemePuzzles(seed, roundCount),
+    [seed, roundCount]
+  );
 
   const [roundIdx, setRoundIdx] = useState(0);
   const [clueLevel, setClueLevel] = useState(0); // 0 = indice 1, 1 = indice 2, 2 = indice 3
@@ -99,7 +120,9 @@ export function KrillionGame({
       const earned = Math.max(30, potentialPts - penalty);
       const isTurbo = clueLevel === 0 && eliminated.length === 0;
       const mood: CarMood = isTurbo ? "turbo" : "cruise";
-      const advance = isTurbo ? 0.13 : 0.085;
+      const advance = isTurbo
+        ? 0.84 / puzzles.length
+        : 0.56 / puzzles.length;
 
       setRoundResolved({ won: true, points: earned, mood });
       setTotalPoints((p) => p + earned);
@@ -154,7 +177,10 @@ export function KrillionGame({
       setRoundResolved(null);
       setCarMood("idle");
     } else {
-      const normalizedScore = Math.min(1000, totalPoints);
+      const normalizedScore = Math.min(
+        1000,
+        Math.round((totalPoints / Math.max(1, puzzles.length * 145)) * 1000)
+      );
       const durationMs = Date.now() - startedAtRef.current;
       const wins = roundDetails.filter((r) => r.won).length;
 
@@ -163,14 +189,15 @@ export function KrillionGame({
         mode,
         seed,
         normalizedScore,
-        won: wins >= 4,
+        won: wins >= Math.ceil(puzzles.length * 0.55),
         durationMs,
-        primaryMetric: `${wins}/7 manches`,
+        primaryMetric: `${wins}/${puzzles.length} manches`,
         sharePattern: roundDetails
           .map((r) => (r.metric === "TURBO" ? "🔥" : r.won ? "🏎️" : "💨"))
           .join(""),
-        answerRevealed: `Score 16-bit : ${normalizedScore}/1000 (${wins}/7)`,
+        answerRevealed: `Score 16-bit : ${normalizedScore}/1000 (${wins}/${puzzles.length})`,
         rounds: roundDetails,
+        roundCount,
         completedAt: new Date().toISOString(),
       });
     }

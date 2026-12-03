@@ -71,6 +71,7 @@ function renderPixelatedCanvas(
 export function PixelPosterGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -451,7 +452,7 @@ export function PixelPosterGame({
       {pendingResult ? (
         <GameContinueBar
           tone="dark"
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Bravo ! ${movie.title} (${movie.year})`

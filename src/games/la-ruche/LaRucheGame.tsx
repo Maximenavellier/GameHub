@@ -55,6 +55,7 @@ const OUTER_OFFSETS = [
 export function LaRucheGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -493,7 +494,7 @@ export function LaRucheGame({
 
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000) sur ${validWords.size} mots possibles`}
           subtext={
             missedSample.length > 0

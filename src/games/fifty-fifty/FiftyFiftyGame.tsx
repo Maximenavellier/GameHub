@@ -14,7 +14,6 @@ import {
   type Vec2,
 } from "./geometry";
 
-const TOTAL_ROUNDS = 5;
 const CANVAS_W = 640;
 const CANVAS_H = 380;
 
@@ -30,15 +29,17 @@ interface CutResult {
 export function FiftyFiftyGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
+  const totalRounds = roundCount;
   const shapes = useMemo(
     () =>
-      Array.from({ length: TOTAL_ROUNDS }, (_, i) =>
+      Array.from({ length: totalRounds }, (_, i) =>
         generateBauhausPolygon(seed, i, CANVAS_W, CANVAS_H)
       ),
-    [seed]
+    [seed, totalRounds]
   );
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -231,7 +232,7 @@ export function FiftyFiftyGame({
   };
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       setRoundIdx((i) => i + 1);
       setDragStart(null);
       setDragEnd(null);
@@ -239,9 +240,10 @@ export function FiftyFiftyGame({
       setSeparation(0);
       setHintMsg(null);
     } else {
+      const rawTotal = roundDetails.reduce((s, r) => s + r.score, 0);
       const totalScore = Math.min(
         1000,
-        roundDetails.reduce((s, r) => s + r.score, 0)
+        Math.round((rawTotal / (totalRounds * 200)) * 1000)
       );
       const durationMs = Date.now() - startedAtRef.current;
 
@@ -256,8 +258,9 @@ export function FiftyFiftyGame({
         sharePattern: roundDetails
           .map((r) => (r.score >= 175 ? "🟥" : r.score >= 120 ? "🟨" : "⬜"))
           .join(""),
-        answerRevealed: `Score total sur ${TOTAL_ROUNDS} découpes : ${totalScore}/1000`,
+        answerRevealed: `Score moyen sur ${totalRounds} découpes : ${totalScore}/1000`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -270,7 +273,7 @@ export function FiftyFiftyGame({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#141414] bg-[#F2C94C] px-3 py-1 font-mono text-xs font-bold">
             <Scissors size={13} />
-            FORME {roundIdx + 1}/{TOTAL_ROUNDS}
+            FORME {roundIdx + 1}/{totalRounds}
           </span>
           {playerName ? (
             <span className="rounded-lg border border-[#D4D4D0] bg-[#F3F3F1] px-2.5 py-1 text-xs font-semibold">
@@ -319,7 +322,7 @@ export function FiftyFiftyGame({
       ) : (
         <GameContinueBar
           label={
-            roundIdx + 1 < TOTAL_ROUNDS
+            roundIdx + 1 < totalRounds
               ? "Manche suivante"
               : "Voir le score final"
           }

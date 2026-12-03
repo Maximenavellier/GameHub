@@ -19,9 +19,7 @@ interface AltitudeQuestion {
 }
 
 const ALL_QUESTIONS = questionsData as AltitudeQuestion[];
-const TOTAL_ROUNDS = 7;
 const ROUND_SECONDS = 30;
-const MAX_ALTITUDE_FT = 35000;
 
 function evaluateEstimate(
   guess: number | null,
@@ -75,12 +73,15 @@ function formatNumberFr(n: number): string {
 export function AltitudeGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
+  const totalRounds = roundCount;
+  const maxAltitudeFt = totalRounds * 5000;
   const questions = useMemo(
-    () => seededShuffle(ALL_QUESTIONS, `altitude:${seed}`).slice(0, TOTAL_ROUNDS),
-    [seed]
+    () => seededShuffle(ALL_QUESTIONS, `altitude:${seed}`).slice(0, totalRounds),
+    [seed, totalRounds]
   );
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -122,7 +123,7 @@ export function AltitudeGame({
       const evalRes = evaluateEstimate(parsed, currentQ.answer);
       const nextAlt = Math.max(
         0,
-        Math.min(MAX_ALTITUDE_FT, altitudeFt + evalRes.deltaFt)
+        Math.min(maxAltitudeFt, altitudeFt + evalRes.deltaFt)
       );
 
       setAltitudeFt(nextAlt);
@@ -141,14 +142,14 @@ export function AltitudeGame({
         ...prev,
         {
           label: `M${roundIdx + 1} · ${currentQ.category}`,
-          score: Math.round((Math.max(0, evalRes.deltaFt) / 5000) * 143),
+          score: Math.round((Math.max(0, evalRes.deltaFt) / 5000) * (1000 / totalRounds)),
           won: evalRes.verdict === "perfect" || evalRes.verdict === "good",
           metric: `${evalRes.deltaFt >= 0 ? "+" : ""}${evalRes.deltaFt} ft`,
         },
       ]);
       setPhase("feedback");
     },
-    [phase, currentQ, inputVal, altitudeFt, roundIdx]
+    [phase, currentQ, inputVal, altitudeFt, roundIdx, maxAltitudeFt, totalRounds]
   );
 
   // Compte à rebours 30s
@@ -174,7 +175,7 @@ export function AltitudeGame({
   }, [phase, roundIdx]);
 
   const handleNext = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       setRoundIdx((i) => i + 1);
       setInputVal("");
       setTimeLeft(ROUND_SECONDS);
@@ -183,7 +184,7 @@ export function AltitudeGame({
     } else {
       const normalizedScore = Math.min(
         1000,
-        Math.round((altitudeFt / MAX_ALTITUDE_FT) * 1000)
+        Math.round((altitudeFt / maxAltitudeFt) * 1000)
       );
       const durationMs = Date.now() - startedAtRef.current;
 
@@ -192,7 +193,7 @@ export function AltitudeGame({
         mode,
         seed,
         normalizedScore,
-        won: altitudeFt >= 16000,
+        won: normalizedScore >= 460,
         durationMs,
         primaryMetric: `${formatNumberFr(altitudeFt)} ft`,
         sharePattern: roundDetails
@@ -200,13 +201,14 @@ export function AltitudeGame({
           .join(""),
         answerRevealed: `Altitude finale : ${formatNumberFr(altitudeFt)} ft`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
   };
 
   // Position verticale de l'avion dans le ciel (0% = piste, 84% = stratosphère)
-  const altRatio = Math.min(1, altitudeFt / MAX_ALTITUDE_FT);
+  const altRatio = Math.min(1, altitudeFt / maxAltitudeFt);
   const planeBottomPct = 14 + altRatio * 70;
   const planePitch =
     phase === "feedback" && lastFeedback
@@ -240,7 +242,7 @@ export function AltitudeGame({
             Manche
           </span>
           <span className="text-lg font-bold text-white sm:text-xl">
-            {roundIdx + 1} / {TOTAL_ROUNDS}
+            {roundIdx + 1} / {totalRounds}
           </span>
           {playerName ? (
             <span className="block text-[10px] text-[#FF8A2B]">{playerName}</span>
@@ -300,9 +302,9 @@ export function AltitudeGame({
 
         {/* Repères d'altitude sur la droite */}
         <div className="pointer-events-none absolute right-3 top-3 bottom-9 flex flex-col justify-between text-right font-mono text-[10px] text-[#7D93BD]">
-          <span>35 000 ft</span>
-          <span>20 000 ft</span>
-          <span>10 000 ft</span>
+          <span>{formatNumberFr(maxAltitudeFt)} ft</span>
+          <span>{formatNumberFr(Math.round(maxAltitudeFt * 0.6))} ft</span>
+          <span>{formatNumberFr(Math.round(maxAltitudeFt * 0.3))} ft</span>
           <span>PISTE</span>
         </div>
 
@@ -428,7 +430,7 @@ export function AltitudeGame({
             <div className="mt-4">
               <GameContinueBar
                 label={
-                  roundIdx + 1 < TOTAL_ROUNDS
+                  roundIdx + 1 < totalRounds
                     ? "Manche suivante"
                     : "Voir le score final"
                 }

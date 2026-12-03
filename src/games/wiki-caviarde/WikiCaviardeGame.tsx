@@ -80,6 +80,7 @@ function cleanDisplayTitle(rawTitle: string): string {
 export function WikiCaviardeGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -377,7 +378,7 @@ export function WikiCaviardeGame({
 
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Article « ${displayTitle} » déclassifié en ${guesses.length} essais !`

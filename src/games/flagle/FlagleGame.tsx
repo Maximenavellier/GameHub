@@ -29,6 +29,7 @@ interface FlagleGuess {
 export function FlagleGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -208,7 +209,7 @@ export function FlagleGame({
       {/* Autocomplétion pays */}
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`Drapeau : ${target.name}`}
           subtext={
             pendingResult.won

@@ -110,6 +110,7 @@ function SprocketStrip() {
 export function CineFrameGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -366,7 +367,7 @@ export function CineFrameGame({
       {pendingResult ? (
         <GameContinueBar
           tone="dark"
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Bravo ! ${movie.title} (${movie.year})`

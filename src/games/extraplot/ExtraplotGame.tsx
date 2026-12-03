@@ -22,7 +22,6 @@ interface ExtraplotDataset {
 }
 
 const ALL_DATASETS = datasetsData as ExtraplotDataset[];
-const TOTAL_ROUNDS = 3;
 const CANVAS_W = 680;
 const CANVAS_H = 320;
 const PAD = { left: 56, right: 24, top: 24, bottom: 38 };
@@ -43,12 +42,14 @@ function interpolateTrueCurve(points: number[], count: number): number[] {
 export function ExtraplotGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
+  const totalRounds = roundCount;
   const datasets = useMemo(
-    () => seededShuffle(ALL_DATASETS, `extraplot:${seed}`).slice(0, TOTAL_ROUNDS),
-    [seed]
+    () => seededShuffle(ALL_DATASETS, `extraplot:${seed}`).slice(0, totalRounds),
+    [seed, totalRounds]
   );
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -349,7 +350,7 @@ export function ExtraplotGame({
           ...prev,
           {
             label: currentDs.title.slice(0, 26),
-            score: Math.round((accuracyPct / 100) * 334),
+            score: Math.round((accuracyPct / 100) * (1000 / totalRounds)),
             won: accuracyPct >= 65,
             metric: `${accuracyPct}%`,
           },
@@ -360,7 +361,7 @@ export function ExtraplotGame({
   };
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       const nextIdx = roundIdx + 1;
       setRoundIdx(nextIdx);
       resetRoundState(datasets[nextIdx]);
@@ -369,7 +370,7 @@ export function ExtraplotGame({
         roundDetails.reduce((sum, r) => {
           const n = parseInt(r.metric ?? "0", 10);
           return sum + (Number.isNaN(n) ? 0 : n);
-        }, 0) / TOTAL_ROUNDS
+        }, 0) / totalRounds
       );
       const normalizedScore = Math.min(1000, avgPct * 10);
       const durationMs = Date.now() - startedAtRef.current;
@@ -387,6 +388,7 @@ export function ExtraplotGame({
           .join(" "),
         answerRevealed: `Précision moyenne : ${avgPct}%`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -398,7 +400,7 @@ export function ExtraplotGame({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="rounded-lg border-2 border-[#181A1F] bg-white px-3 py-1 font-mono text-xs font-bold">
-            COURBE {roundIdx + 1}/{TOTAL_ROUNDS}
+            COURBE {roundIdx + 1}/{totalRounds}
           </span>
           {playerName ? (
             <span className="rounded-lg border border-[#D8D3C8] bg-[#F0EEE7] px-2.5 py-1 text-xs font-semibold text-[#595E6B]">
@@ -495,7 +497,7 @@ export function ExtraplotGame({
           ) : (
             <GameContinueBar
               label={
-                roundIdx + 1 < TOTAL_ROUNDS
+                roundIdx + 1 < totalRounds
                   ? "Manche suivante"
                   : "Voir le score final"
               }

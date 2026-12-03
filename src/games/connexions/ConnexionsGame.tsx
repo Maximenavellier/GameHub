@@ -37,6 +37,7 @@ const GROUP_COLORS: Record<
 export function ConnexionsGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -369,7 +370,7 @@ export function ConnexionsGame({
 
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Grille résolue (${pendingResult.primaryMetric}) — ${pendingResult.normalizedScore}/1000`

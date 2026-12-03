@@ -26,7 +26,6 @@ const YEARS = Array.from(
   { length: MAX_YEAR - MIN_YEAR + 1 },
   (_, i) => MIN_YEAR + i
 );
-const TOTAL_ROUNDS = 5;
 
 /** Génère une courbe Google Trends réaliste (0..100) culminant exactement à 100 sur peakYear */
 function buildTrendCurve(item: TrendItem): number[] {
@@ -56,12 +55,14 @@ function scoreForYearDiff(diff: number): number {
 export function PeakYearGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
+  const totalRounds = roundCount;
   const items = useMemo(
-    () => seededShuffle(ALL_TRENDS, `peak-year:${seed}`).slice(0, TOTAL_ROUNDS),
-    [seed]
+    () => seededShuffle(ALL_TRENDS, `peak-year:${seed}`).slice(0, totalRounds),
+    [seed, totalRounds]
   );
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -150,12 +151,15 @@ export function PeakYearGame({
   };
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       setRoundIdx((i) => i + 1);
       setSelectedYear(2015);
       setRevealed(false);
     } else {
-      const normalizedScore = Math.min(1000, totalPoints);
+      const normalizedScore = Math.min(
+        1000,
+        Math.round((totalPoints / (totalRounds * 200)) * 1000)
+      );
       const durationMs = Date.now() - startedAtRef.current;
 
       onComplete({
@@ -169,8 +173,9 @@ export function PeakYearGame({
         sharePattern: roundDetails
           .map((r) => (r.score >= 170 ? "🟦" : r.score >= 100 ? "🟪" : "⬜"))
           .join(""),
-        answerRevealed: `Score cumulé sur ${TOTAL_ROUNDS} tendances : ${normalizedScore}/1000`,
+        answerRevealed: `Score cumulé sur ${totalRounds} tendances : ${normalizedScore}/1000`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -187,7 +192,7 @@ export function PeakYearGame({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#2563EB] bg-white px-3 py-1 font-mono text-xs font-bold text-[#2563EB]">
             <TrendingUp size={13} />
-            TENDANCE {roundIdx + 1}/{TOTAL_ROUNDS}
+            TENDANCE {roundIdx + 1}/{totalRounds}
           </span>
           {playerName ? (
             <span className="rounded-lg border border-[#D1D5DB] bg-[#EBEEF6] px-2.5 py-1 text-xs font-semibold text-[#374151]">
@@ -197,7 +202,7 @@ export function PeakYearGame({
         </div>
 
         <span className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-mono text-xs font-bold text-[#6D28D9]">
-          Score : {totalPoints} / 1000
+          Score : {totalPoints} / {totalRounds * 200}
         </span>
       </div>
 
@@ -380,7 +385,7 @@ export function PeakYearGame({
             ) : (
               <GameContinueBar
                 label={
-                  roundIdx + 1 < TOTAL_ROUNDS
+                  roundIdx + 1 < totalRounds
                     ? "Manche suivante"
                     : "Voir le score final"
                 }

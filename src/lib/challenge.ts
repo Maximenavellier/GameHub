@@ -19,6 +19,7 @@ export interface ChallengePayload {
   tb?: number; // tieBreaker
   p?: string; // sharePattern sans spoiler
   r?: RoundDetail[]; // détail par manche
+  rc?: 5 | 10; // nombre de manches
 }
 
 function toBase64Url(str: string): string {
@@ -60,6 +61,7 @@ export function encodeChallenge(
     tb: result.tieBreaker,
     p: result.sharePattern,
     r: result.rounds,
+    rc: result.roundCount,
   };
   return toBase64Url(JSON.stringify(payload));
 }

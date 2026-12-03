@@ -131,6 +131,63 @@ export const HIVE_PUZZLES: HivePuzzle[] = [
       "SOYE", "VAGAL", "VAGIN", "VALSE", "VAPE", "VASEE", "VASTE", "VEGE",
     ],
   },
+  {
+    id: "ruche-pirates",
+    center: "T",
+    outer: ["P", "I", "R", "A", "E", "S"],
+    extraWords: [
+      "PIRATES", "PARTIES", "PARASITE", "PARASITES", "ARTISTE", "ARTISTES",
+      "PARTI", "PARTIE", "PARTIR", "PARTIS", "PATRIE", "PATRIES", "PIRATE",
+      "RATES", "RATER", "RATE", "RESTA", "RESTE", "RESTER", "RESTES",
+      "TARI", "TARIR", "TARIS", "TARIE", "TARE", "TARER", "TARES",
+      "TAPE", "TAPER", "TAPES", "TAPIS", "TAPIR", "TARTE", "TARTES",
+      "TIARE", "TIARES", "TIERS", "TIRE", "TIRER", "TIRES", "TISSER",
+      "TRESSE", "TRESSER", "TRIE", "TRIER", "TRIES", "TRAIT", "TRAITE",
+      "TRAITER", "TRAITES", "PATE", "PATER", "PATES", "PASTE", "PESTE",
+      "PESTER", "PISTE", "PISTER", "PISTES", "PRETE", "PRETER", "PRETES",
+      "SATIRE", "SATIRES", "SIESTE", "STERE", "STERES", "ETAT", "ETATS",
+    ],
+  },
+  {
+    id: "ruche-chateau",
+    center: "C",
+    outer: ["H", "A", "T", "E", "U", "S"],
+    extraWords: [
+      "CHAHUTES", "CHAHUT", "CHAHUTS", "CHAHUTE", "CHATEAU", "CHAT", "CHATS",
+      "CHUTE", "CHUTES", "CACHE", "CACHES", "CACHER", "CACHET", "CACHETS",
+      "CAHUTE", "CAHUTES", "ACHAT", "ACHATS", "ACTE", "ACTES", "TACHE",
+      "TACHES", "SECHE", "SACHET", "SACHETS", "CASSE", "CAUSE", "CAUSES",
+      "CESSE", "ECHEC", "ECHECS", "HACHE", "HACHES", "HUCHE", "HUCHES",
+      "SUCE", "SUCES", "SAUCE", "SAUCES", "CHASSE", "CHASSES",
+    ],
+  },
+  {
+    id: "ruche-forets",
+    center: "F",
+    outer: ["O", "R", "E", "T", "S", "I"],
+    extraWords: [
+      "FORESTIER", "FORESTIERS", "FORESTIERE", "FORTIFIES", "FORET", "FORETS",
+      "FORT", "FORTE", "FORTES", "FORTS", "FOIE", "FOIRE", "FOIRES", "FOIS",
+      "FIER", "FIERE", "FIERS", "FIERTE", "FORER", "FORES", "FORE", "FOSSE",
+      "FOSSES", "FRET", "FRIRE", "FRISE", "FRISER", "FRISES", "FRITE", "FRITES",
+      "FROISSE", "FROISSER", "FROISSES", "OFFRE", "OFFRES", "OFFRIR", "REFIT",
+      "SOIF", "SOIFS", "SERF", "SERFS", "FETE", "FETES",
+    ],
+  },
+  {
+    id: "ruche-clavier",
+    center: "L",
+    outer: ["C", "A", "V", "I", "E", "R"],
+    extraWords: [
+      "CLAVIER", "ECLAIR", "VACILLER", "CLAIR", "CLAIRE", "ECLAIRCIR", "CALICE",
+      "CALER", "CALE", "CALVA", "CALVAIRE", "CAVALE", "CAVALER", "CAVALIER",
+      "CAVALIERE", "CELER", "CIEL", "CLAVA", "CLAVE", "CLAVER", "ELEVE",
+      "ELEVER", "ELIRE", "ELLE", "EVEIL", "EVEILLA", "LAVA", "LAVE", "LAVER",
+      "LICE", "LIER", "LIRE", "LIVRE", "RAIL", "RAILLE", "RALE", "RALER",
+      "REEL", "REELLE", "RELIE", "RELIER", "REVEIL", "VEILLE", "VEILLER",
+      "VIEIL", "VIEILLE", "VILLA", "VILLE",
+    ],
+  },
 ];
 
 export function buildValidWordsForHive(hive: HivePuzzle): Set<string> {

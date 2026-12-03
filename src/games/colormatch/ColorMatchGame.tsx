@@ -16,8 +16,6 @@ interface HslColor {
   code: string;
 }
 
-const TOTAL_ROUNDS = 5;
-
 function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   const sn = s / 100;
   const ln = l / 100;
@@ -70,9 +68,9 @@ function computeColorAccuracy(a: HslColor, b: { h: number; s: number; l: number 
   return Math.max(0, Math.min(100, Math.round((1 - dist / 460) * 100)));
 }
 
-function generateTargets(seed: string): HslColor[] {
+function generateTargets(seed: string, count: number): HslColor[] {
   const rng = createPRNG(`colormatch:${seed}`);
-  return Array.from({ length: TOTAL_ROUNDS }, (_, i) => {
+  return Array.from({ length: count }, (_, i) => {
     const h = Math.floor(rng() * 360);
     const s = 35 + Math.floor(rng() * 56); // 35..90
     const l = 28 + Math.floor(rng() * 44); // 28..71
@@ -88,10 +86,12 @@ function generateTargets(seed: string): HslColor[] {
 export function ColorMatchGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
-  const targets = useMemo(() => generateTargets(seed), [seed]);
+  const totalRounds = roundCount;
+  const targets = useMemo(() => generateTargets(seed, totalRounds), [seed, totalRounds]);
 
   const [roundIdx, setRoundIdx] = useState(0);
   const [hue, setHue] = useState(180);
@@ -134,7 +134,7 @@ export function ColorMatchGame({
       ...prev,
       {
         label: `Nuance ${roundIdx + 1} (${targetHex})`,
-        score: acc * 2,
+        score: Math.round((acc / 100) * (1000 / totalRounds)),
         won: acc >= 80,
         metric: `${acc}%`,
       },
@@ -142,7 +142,7 @@ export function ColorMatchGame({
   };
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       setRoundIdx((i) => i + 1);
       setHue(180);
       setSat(55);
@@ -152,7 +152,7 @@ export function ColorMatchGame({
     } else {
       const avgAcc = Math.round(
         roundDetails.reduce((s, r) => s + parseInt(r.metric ?? "0", 10), 0) /
-          TOTAL_ROUNDS
+          totalRounds
       );
       const normalizedScore = Math.min(1000, avgAcc * 10);
       const durationMs = Date.now() - startedAtRef.current;
@@ -173,6 +173,7 @@ export function ColorMatchGame({
           .join(" "),
         answerRevealed: `Précision colorimétrique moyenne : ${avgAcc}%`,
         rounds: roundDetails,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -184,7 +185,7 @@ export function ColorMatchGame({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#181A1F] bg-white px-3 py-1 font-mono text-xs font-bold">
           <Palette size={13} />
-          NUANCE {roundIdx + 1}/{TOTAL_ROUNDS}
+          NUANCE {roundIdx + 1}/{totalRounds}
         </span>
 
         {playerName ? (
@@ -350,7 +351,7 @@ export function ColorMatchGame({
 
               <GameContinueBar
                 label={
-                  roundIdx + 1 < TOTAL_ROUNDS
+                  roundIdx + 1 < totalRounds
                     ? "Manche suivante"
                     : "Voir le score final"
                 }

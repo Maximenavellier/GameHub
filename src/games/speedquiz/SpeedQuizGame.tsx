@@ -73,6 +73,7 @@ function matchesItem(rawInput: string, item: QuizItem): boolean {
 export function SpeedQuizGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -284,7 +285,7 @@ export function SpeedQuizGame({
 
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`}
           subtext="Les réponses manquées sont affichées en rouge ci-dessous."
           tone="light"

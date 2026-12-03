@@ -39,6 +39,7 @@ function formatEur(n: number): string {
 export function JustePrixGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -297,7 +298,7 @@ export function JustePrixGame({
         {pendingResult ? (
           <div className="mt-4">
             <GameContinueBar
-              label="Voir le score final"
+              label={continueLabel ?? "Voir le score final"}
               summary={`Prix exact : ${formatEur(product.price)}`}
               subtext={
                 pendingResult.won

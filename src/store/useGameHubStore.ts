@@ -7,6 +7,7 @@ import type {
   DuelRecord,
   GameCategory,
   PlayerProfile,
+  RoundCount,
 } from "@/types/game";
 import { diffDays, getTodayDateKey } from "@/lib/seed";
 
@@ -15,6 +16,7 @@ export type ThemeMode = "light" | "dark";
 interface GameHubState {
   theme: ThemeMode;
   soundEnabled: boolean;
+  preferredRounds: RoundCount;
   profiles: {
     p1: PlayerProfile;
     p2: PlayerProfile;
@@ -29,6 +31,7 @@ interface GameHubState {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   toggleSound: () => void;
+  setPreferredRounds: (rounds: RoundCount) => void;
   updateProfile: (
     playerId: "p1" | "p2",
     patch: Partial<Omit<PlayerProfile, "id">>
@@ -67,6 +70,7 @@ export const useGameHubStore = create<GameHubState>()(
     (set) => ({
       theme: "light",
       soundEnabled: true,
+      preferredRounds: 5,
       profiles: DEFAULT_PROFILES,
       dailyCompletions: {},
       duelHistory: [],
@@ -81,6 +85,7 @@ export const useGameHubStore = create<GameHubState>()(
         set((state) => ({
           soundEnabled: !state.soundEnabled,
         })),
+      setPreferredRounds: (preferredRounds) => set({ preferredRounds }),
 
       updateProfile: (playerId, patch) =>
         set((state) => ({
@@ -128,6 +133,7 @@ export const useGameHubStore = create<GameHubState>()(
       partialize: (state) => ({
         theme: state.theme,
         soundEnabled: state.soundEnabled,
+        preferredRounds: state.preferredRounds,
         profiles: state.profiles,
         dailyCompletions: state.dailyCompletions,
         duelHistory: state.duelHistory,

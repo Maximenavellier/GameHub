@@ -95,6 +95,7 @@ export function ResultScreen({
             <Swords size={14} />
             <span>Verdict du Duel</span>
             {variantLabel ? <span>• {variantLabel}</span> : null}
+            {resultP1.roundCount ? <span>• {resultP1.roundCount} manches</span> : null}
           </div>
 
           <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
@@ -107,7 +108,10 @@ export function ResultScreen({
 
           {resultP1.answerRevealed ? (
             <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-              Réponse :{" "}
+              {(resultP1.rounds?.length ?? 1) > 1 ||
+              resultP1.answerRevealed.includes(":")
+                ? ""
+                : "Réponse : "}
               <span className="font-mono font-bold tracking-wider text-[var(--ink-primary)]">
                 {resultP1.answerRevealed}
               </span>
@@ -183,7 +187,7 @@ export function ResultScreen({
               <p className="mb-2.5 text-xs font-semibold text-[var(--ink-secondary)]">
                 Détail manche par manche
               </p>
-              <div className="space-y-2">
+              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {resultP1.rounds.map((r1, idx) => {
                   const r2 = resultP2.rounds?.[idx];
                   return (
@@ -213,6 +217,7 @@ export function ResultScreen({
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--ink-secondary)]">
             <span>{isDaily ? "Défi du Jour" : "Entraînement"}</span>
             {variantLabel ? <span>• {variantLabel}</span> : null}
+            {resultP1.roundCount ? <span>• {resultP1.roundCount} manches</span> : null}
           </div>
 
           <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
@@ -221,9 +226,11 @@ export function ResultScreen({
 
           {resultP1.answerRevealed ? (
             <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-              {resultP1.gameId === "wordle-fr"
+              {resultP1.gameId === "wordle-fr" &&
+              (resultP1.rounds?.length ?? 1) <= 1
                 ? "Le mot était "
-                : resultP1.answerRevealed.includes(":")
+                : resultP1.answerRevealed.includes(":") ||
+                    (resultP1.rounds?.length ?? 1) > 1
                   ? ""
                   : "Réponse : "}
               <span className="rounded-md border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono font-bold tracking-wider text-[var(--ink-primary)]">
@@ -258,7 +265,7 @@ export function ResultScreen({
               <p className="mb-2.5 text-xs font-semibold text-[var(--ink-secondary)]">
                 Détail manche par manche
               </p>
-              <div className="space-y-2">
+              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {resultP1.rounds.map((r, idx) => (
                   <div
                     key={`${r.label}-${idx}`}

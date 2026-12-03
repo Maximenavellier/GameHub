@@ -13,7 +13,13 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import type { GameMode, GameModule, GameResult, PlayerProfile } from "@/types/game";
+import type {
+  GameMode,
+  GameModule,
+  GameResult,
+  PlayerProfile,
+  RoundCount,
+} from "@/types/game";
 import {
   generateRandomSeed,
   getDailySeed,
@@ -25,6 +31,17 @@ import { useGameHubStore } from "@/store/useGameHubStore";
 import { PassScreen } from "./PassScreen";
 import { ChallengeIntro } from "./ChallengeIntro";
 import { ResultScreen } from "./ResultScreen";
+
+const NATIVE_MULTI_ROUND_IDS = new Set([
+  "altitude",
+  "tabletopple",
+  "extraplot",
+  "peak-year",
+  "bordivide",
+  "krillion",
+  "fifty-fifty",
+  "colormatch",
+]);
 
 type PlayPhase =
   | "challenge_intro"
@@ -45,6 +62,8 @@ export function PlayShell({ game }: PlayShellProps) {
   const toggleTheme = useGameHubStore((s) => s.toggleTheme);
   const soundEnabled = useGameHubStore((s) => s.soundEnabled);
   const toggleSound = useGameHubStore((s) => s.toggleSound);
+  const preferredRounds = useGameHubStore((s) => s.preferredRounds);
+  const setPreferredRounds = useGameHubStore((s) => s.setPreferredRounds);
   const profiles = useGameHubStore((s) => s.profiles);
   const recordDailyCompletion = useGameHubStore((s) => s.recordDailyCompletion);
   const recordDuel = useGameHubStore((s) => s.recordDuel);
@@ -70,6 +89,13 @@ export function PlayShell({ game }: PlayShellProps) {
       ? initialVariantParam
       : config.defaultVariant);
 
+  const initialRoundsParam = searchParams.get("rounds");
+  useEffect(() => {
+    if (!incomingChallenge && (initialRoundsParam === "5" || initialRoundsParam === "10")) {
+      setPreferredRounds(Number(initialRoundsParam) as RoundCount);
+    }
+  }, [incomingChallenge, initialRoundsParam, setPreferredRounds]);
+
   const [mode, setMode] = useState<GameMode>(
     incomingChallenge ? "duel" : initialMode
   );
@@ -86,6 +112,11 @@ export function PlayShell({ game }: PlayShellProps) {
     useState<ChallengePayload | null>(incomingChallenge);
   const [resultP1, setResultP1] = useState<GameResult | null>(null);
   const [resultP2, setResultP2] = useState<GameResult | null>(null);
+  const [seriesIndex, setSeriesIndex] = useState(0);
+  const [seriesResults, setSeriesResults] = useState<GameResult[]>([]);
+
+  const roundCount: RoundCount = activeChallenge?.rc ?? preferredRounds;
+  const isNativeMultiRound = NATIVE_MULTI_ROUND_IDS.has(config.id);
 
   // Sync si un lien challenge arrive après montage
   useEffect(() => {
@@ -96,6 +127,8 @@ export function PlayShell({ game }: PlayShellProps) {
       setSeed(incomingChallenge.s);
       setResultP1(null);
       setResultP2(null);
+      setSeriesIndex(0);
+      setSeriesResults([]);
       setPhase("challenge_intro");
     }
   }, [incomingChallenge, config.defaultVariant]);
@@ -108,6 +141,8 @@ export function PlayShell({ game }: PlayShellProps) {
       setMode(nextMode);
       setResultP1(null);
       setResultP2(null);
+      setSeriesIndex(0);
+      setSeriesResults([]);
       setPhase("playing_p1");
       if (nextMode === "daily") {
         setSeed(getDailySeed(config.id, variantId));
@@ -124,6 +159,8 @@ export function PlayShell({ game }: PlayShellProps) {
       setVariantId(nextVariant);
       setResultP1(null);
       setResultP2(null);
+      setSeriesIndex(0);
+      setSeriesResults([]);
       setPhase("playing_p1");
       if (mode === "daily") {
         setSeed(getDailySeed(config.id, nextVariant));
@@ -132,6 +169,19 @@ export function PlayShell({ game }: PlayShellProps) {
       }
     },
     [config.id, mode]
+  );
+
+  const handleRoundCountChange = useCallback(
+    (nextCount: RoundCount) => {
+      if (activeChallenge) return;
+      setPreferredRounds(nextCount);
+      setResultP1(null);
+      setResultP2(null);
+      setSeriesIndex(0);
+      setSeriesResults([]);
+      setPhase("playing_p1");
+    },
+    [activeChallenge, setPreferredRounds]
   );
 
   const handleCompleteP1 = useCallback(
@@ -153,6 +203,7 @@ export function PlayShell({ game }: PlayShellProps) {
           sharePattern: activeChallenge.p,
           answerRevealed: res.answerRevealed,
           rounds: activeChallenge.r,
+          roundCount: activeChallenge.rc,
           completedAt: new Date().toISOString(),
         };
         setResultP1(challengerRes);
@@ -216,10 +267,73 @@ export function PlayShell({ game }: PlayShellProps) {
     [resultP1, recordDuel, config.id, config.category, seed, profiles.p1.name, profiles.p2.name]
   );
 
+  const handleSeriesRoundComplete = useCallback(
+    (res: GameResult) => {
+      const nextArr = [...seriesResults, res];
+      if (nextArr.length < roundCount) {
+        setSeriesResults(nextArr);
+        setSeriesIndex(nextArr.length);
+        return;
+      }
+
+      const normalizedScore = Math.round(
+        nextArr.reduce((s, r) => s + r.normalizedScore, 0) / nextArr.length
+      );
+      const durationMs = nextArr.reduce((s, r) => s + r.durationMs, 0);
+      const wins = nextArr.filter((r) => r.won).length;
+      const won = wins >= Math.ceil(nextArr.length / 2);
+
+      const aggregated: GameResult = {
+        gameId: config.id,
+        variantId: res.variantId ?? variantId,
+        mode: phase === "playing_p2" ? "duel" : mode,
+        seed,
+        normalizedScore,
+        won,
+        durationMs,
+        primaryMetric: `${wins}/${nextArr.length} manches`,
+        roundCount,
+        sharePattern: nextArr.map((r) => (r.won ? "🟩" : "🟥")).join(""),
+        answerRevealed: `${wins}/${nextArr.length} manches réussies • ${normalizedScore}/1000`,
+        rounds: nextArr.map((r, i) => ({
+          label: r.answerRevealed
+            ? `M${i + 1} · ${r.answerRevealed.slice(0, 28)}`
+            : `Manche ${i + 1}`,
+          score: r.normalizedScore,
+          won: r.won,
+          metric: r.primaryMetric,
+        })),
+        completedAt: new Date().toISOString(),
+      };
+
+      setSeriesResults([]);
+      setSeriesIndex(0);
+
+      if (phase === "playing_p2") {
+        handleCompleteP2(aggregated);
+      } else {
+        handleCompleteP1(aggregated);
+      }
+    },
+    [
+      seriesResults,
+      roundCount,
+      config.id,
+      variantId,
+      phase,
+      mode,
+      seed,
+      handleCompleteP1,
+      handleCompleteP2,
+    ]
+  );
+
   const handleRematch = useCallback(() => {
     setActiveChallenge(null);
     setResultP1(null);
     setResultP2(null);
+    setSeriesIndex(0);
+    setSeriesResults([]);
     if (mode === "daily") {
       setMode("practice");
     }
@@ -228,6 +342,8 @@ export function PlayShell({ game }: PlayShellProps) {
   }, [config.id, mode]);
 
   const handlePassFromSolo = useCallback(() => {
+    setSeriesIndex(0);
+    setSeriesResults([]);
     setMode("duel");
     setPhase("pass_screen");
   }, []);
@@ -372,6 +488,37 @@ export function PlayShell({ game }: PlayShellProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {/* Sélecteur 5 ou 10 manches */}
+            <div
+              className="flex items-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] p-0.5"
+              role="group"
+              aria-label="Nombre de manches"
+              title={
+                activeChallenge
+                  ? "Nombre de manches imposé par le défi"
+                  : "Nombre de manches par partie"
+              }
+            >
+              <span className="hidden px-1.5 text-[11px] font-semibold text-[var(--ink-secondary)] sm:inline">
+                Manches
+              </span>
+              {([5, 10] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  disabled={Boolean(activeChallenge)}
+                  onClick={() => handleRoundCountChange(n)}
+                  className={`cursor-pointer rounded-lg px-2 py-1 font-mono text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                    roundCount === n
+                      ? `bg-[var(--accent-primary)] ${activeModeTextClass}`
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
               onClick={toggleSound}
@@ -416,19 +563,67 @@ export function PlayShell({ game }: PlayShellProps) {
           />
         ) : null}
 
+        {(phase === "playing_p1" || phase === "playing_p2") && !isNativeMultiRound ? (
+          <div className="mb-3 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs">
+            <span className="font-mono font-bold text-[var(--ink-primary)]">
+              MANCHE {seriesIndex + 1}/{roundCount}
+            </span>
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              {Array.from({ length: roundCount }).map((_, idx) => {
+                const past = seriesResults[idx];
+                const isCurrent = idx === seriesIndex;
+                return (
+                  <span
+                    key={idx}
+                    className={`h-2.5 w-2.5 rounded-full border transition-all ${
+                      past
+                        ? past.won
+                          ? "border-[#15803D] bg-[#22C55E]"
+                          : "border-[#B91C1C] bg-[#EF4444]"
+                        : isCurrent
+                          ? "scale-125 border-[var(--border-strong)] bg-[var(--accent-primary)]"
+                          : "border-[var(--border-soft)] bg-[var(--bg-subtle)]"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="font-mono font-semibold text-[var(--ink-secondary)]">
+              {seriesResults.length > 0
+                ? `Moy. ${Math.round(
+                    seriesResults.reduce((s, r) => s + r.normalizedScore, 0) /
+                      seriesResults.length
+                  )}/1000`
+                : `Série ${roundCount} manches`}
+            </span>
+          </div>
+        ) : null}
+
         {phase === "playing_p1" ? (
           <Component
-            key={`p1-${seed}-${variantId ?? "default"}`}
-            seed={seed}
+            key={
+              isNativeMultiRound
+                ? `p1-${seed}-${variantId ?? "default"}-${roundCount}`
+                : `p1-${seed}-${variantId ?? "default"}-${roundCount}-r${seriesIndex}`
+            }
+            seed={isNativeMultiRound ? seed : `${seed}#r${seriesIndex}`}
             mode={mode}
             variantId={variantId}
+            roundCount={roundCount}
+            continueLabel={
+              seriesIndex + 1 < roundCount
+                ? "Manche suivante"
+                : "Voir le score final"
+            }
             onVariantChange={
               activeChallenge ? undefined : handleVariantChange
             }
             playerName={
               mode === "duel" && !activeChallenge ? profiles.p1.name : undefined
             }
-            onComplete={handleCompleteP1}
+            onComplete={
+              isNativeMultiRound ? handleCompleteP1 : handleSeriesRoundComplete
+            }
           />
         ) : null}
 
@@ -443,12 +638,24 @@ export function PlayShell({ game }: PlayShellProps) {
 
         {phase === "playing_p2" ? (
           <Component
-            key={`p2-${seed}-${variantId ?? "default"}`}
-            seed={seed}
+            key={
+              isNativeMultiRound
+                ? `p2-${seed}-${variantId ?? "default"}-${roundCount}`
+                : `p2-${seed}-${variantId ?? "default"}-${roundCount}-r${seriesIndex}`
+            }
+            seed={isNativeMultiRound ? seed : `${seed}#r${seriesIndex}`}
             mode="duel"
             variantId={variantId}
+            roundCount={roundCount}
+            continueLabel={
+              seriesIndex + 1 < roundCount
+                ? "Manche suivante"
+                : "Voir le score final"
+            }
             playerName={profiles.p2.name}
-            onComplete={handleCompleteP2}
+            onComplete={
+              isNativeMultiRound ? handleCompleteP2 : handleSeriesRoundComplete
+            }
           />
         ) : null}
 

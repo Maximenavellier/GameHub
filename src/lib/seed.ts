@@ -52,6 +52,12 @@ export function generateRandomSeed(prefix = "gh"): string {
 }
 
 export function seededPick<T>(items: readonly T[], seed: string): T {
+  const roundMatch = seed.match(/^(.*)#r(\d+)$/);
+  if (roundMatch) {
+    const [, baseSeed, idxStr] = roundMatch;
+    const shuffled = seededShuffle(items, baseSeed);
+    return shuffled[parseInt(idxStr, 10) % shuffled.length];
+  }
   const rng = createPRNG(seed);
   const index = Math.floor(rng() * items.length);
   return items[index];

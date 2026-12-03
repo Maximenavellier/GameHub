@@ -33,6 +33,7 @@ interface SilhouetteGuess {
 export function SilhouetteGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -245,7 +246,7 @@ export function SilhouetteGame({
       {/* Autocomplétion pays */}
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`Pays mystère : ${target.name}`}
           subtext={
             pendingResult.won

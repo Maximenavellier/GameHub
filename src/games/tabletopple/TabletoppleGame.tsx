@@ -57,38 +57,27 @@ const TABLE_EDGE_X = 320;
 const TABLE_TOP_Y = 274;
 const UNIT_W = 128; // 1.0 sur la règle = 128 px (longueur planche standard)
 const SIM_DURATION_MS = 3000;
-const TOTAL_ROUNDS = 3;
 
-function generateRoundsForSeed(seed: string): PieceSpec[][] {
+function generateRoundsForSeed(seed: string, totalRounds: number): PieceSpec[][] {
   const rng = createPRNG(`tabletopple:${seed}`);
-
-  const roundConfigs: ShapeKind[][] = [
-    [
-      "iron-ingot",
-      rng() > 0.5 ? "l-bracket" : "copper-block",
-      "beam",
-      "plank",
-    ],
-    [
-      "iron-ingot",
-      rng() > 0.45 ? "u-arch" : "copper-block",
-      "l-bracket",
-      "beam",
-      "plank",
-    ],
-    [
-      "iron-ingot",
-      "copper-block",
-      "u-arch",
-      "l-bracket",
-      "beam",
-      rng() > 0.5 ? "plank" : "beam",
-    ],
+  const extraPool: ShapeKind[] = [
+    "plank",
+    "beam",
+    "copper-block",
+    "l-bracket",
+    "u-arch",
   ];
 
-  return roundConfigs.map((shapes, rIdx) =>
-    shapes.map((shape, pIdx) => createPieceSpec(`r${rIdx}-p${pIdx}`, shape))
-  );
+  return Array.from({ length: totalRounds }, (_, rIdx) => {
+    const pieceCount = Math.min(6, 4 + Math.floor((rIdx * 3) / Math.max(1, totalRounds)));
+    const shapes: ShapeKind[] = ["iron-ingot"];
+    for (let k = 1; k < pieceCount; k++) {
+      shapes.push(extraPool[Math.floor(rng() * extraPool.length)]);
+    }
+    return shapes.map((shape, pIdx) =>
+      createPieceSpec(`r${rIdx}-p${pIdx}`, shape)
+    );
+  });
 }
 
 /** Calcule l'empilement vertical exact sans chevauchement pendant le placement */
@@ -171,10 +160,15 @@ function PiecePreviewSvg({ piece }: { piece: PieceSpec }) {
 export function TabletoppleGame({
   seed,
   mode,
+  roundCount = 5,
   playerName,
   onComplete,
 }: GameProps) {
-  const roundSpecs = useMemo(() => generateRoundsForSeed(seed), [seed]);
+  const totalRounds = roundCount;
+  const roundSpecs = useMemo(
+    () => generateRoundsForSeed(seed, totalRounds),
+    [seed, totalRounds]
+  );
 
   const [roundIdx, setRoundIdx] = useState(0);
   const [placedBlocks, setPlacedBlocks] = useState<PlacedPiece[]>([]);
@@ -851,7 +845,11 @@ export function TabletoppleGame({
           simRafRef.current = requestAnimationFrame(confettiLoop);
         }
 
-        const roundPts = Math.min(334, Math.round((finalOverhang / 1.2) * 334));
+        const maxPerRound = Math.round(1000 / totalRounds);
+        const roundPts = Math.min(
+          maxPerRound,
+          Math.round((finalOverhang / 1.2) * maxPerRound)
+        );
         setRoundResults((prev) => [
           ...prev,
           {
@@ -869,7 +867,7 @@ export function TabletoppleGame({
   };
 
   const handleNextOrFinish = () => {
-    if (roundIdx + 1 < TOTAL_ROUNDS) {
+    if (roundIdx + 1 < totalRounds) {
       const next = roundIdx + 1;
       setRoundIdx(next);
       setPlacedBlocks([]);
@@ -886,7 +884,7 @@ export function TabletoppleGame({
       }, 0);
       const normalizedScore = Math.min(
         1000,
-        Math.round((totalOverhang / 3.6) * 1000)
+        Math.round((totalOverhang / (totalRounds * 1.2)) * 1000)
       );
       const durationMs = Date.now() - startedAtRef.current;
 
@@ -895,7 +893,7 @@ export function TabletoppleGame({
         mode,
         seed,
         normalizedScore,
-        won: totalOverhang >= 1.5,
+        won: totalOverhang >= totalRounds * 0.5,
         durationMs,
         primaryMetric: `${totalOverhang.toFixed(2)} blocs`,
         sharePattern: roundResults
@@ -903,6 +901,7 @@ export function TabletoppleGame({
           .join(" "),
         answerRevealed: `Total ${totalOverhang.toFixed(2)} longueurs de bloc`,
         rounds: roundResults,
+        roundCount: totalRounds,
         completedAt: new Date().toISOString(),
       });
     }
@@ -917,7 +916,7 @@ export function TabletoppleGame({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="rounded-lg border-2 border-[#7C5226] bg-[#FFFDF8] px-3 py-1 font-mono text-xs font-bold text-[#4A2E11]">
-            MANCHE {roundIdx + 1}/{TOTAL_ROUNDS}
+            MANCHE {roundIdx + 1}/{totalRounds}
           </span>
           {playerName ? (
             <span className="rounded-lg border border-[#C4B99E] bg-[#EAE3D2] px-2.5 py-1 text-xs font-semibold text-[#4A4335]">
@@ -963,7 +962,7 @@ export function TabletoppleGame({
       ) : simState === "settled" ? (
         <GameContinueBar
           label={
-            roundIdx + 1 < TOTAL_ROUNDS
+            roundIdx + 1 < totalRounds
               ? "Manche suivante"
               : "Voir le score final"
           }

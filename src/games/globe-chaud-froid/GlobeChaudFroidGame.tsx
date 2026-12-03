@@ -41,6 +41,7 @@ function thermalColor(km: number, isMatch: boolean): string {
 export function GlobeChaudFroidGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -256,7 +257,7 @@ export function GlobeChaudFroidGame({
       {/* Autocomplétion pays */}
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`Pays mystère : ${target.name}`}
           subtext={
             pendingResult.won

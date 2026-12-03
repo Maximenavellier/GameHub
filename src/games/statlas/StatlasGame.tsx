@@ -25,6 +25,7 @@ const MAX_ATTEMPTS = 3;
 export function StatlasGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -328,7 +329,7 @@ export function StatlasGame({
       {pendingResult ? (
         <GameContinueBar
           tone="pixel"
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `TROUVÉ : ${targetDataset.title}`

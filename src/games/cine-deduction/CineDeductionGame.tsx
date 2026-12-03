@@ -34,6 +34,7 @@ function cellStyle(level: MatchLevel): string {
 export function CineDeductionGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -293,7 +294,7 @@ export function CineDeductionGame({
       {pendingResult ? (
         <GameContinueBar
           tone="dark"
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Bravo ! ${targetMovie.title} (${targetMovie.year})`

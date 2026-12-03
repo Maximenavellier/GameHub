@@ -34,6 +34,8 @@ export const GAME_CATEGORIES: Record<
 
 export type GameMode = "daily" | "practice" | "duel";
 
+export type RoundCount = 5 | 10;
+
 export type GameStatus = "active" | "coming_soon";
 
 export interface GameVariant {
@@ -137,6 +139,8 @@ export interface GameResult {
   answerRevealed?: string;
   /** Détail par manche si le jeu comporte plusieurs sous-manches */
   rounds?: RoundDetail[];
+  /** Nombre total de manches jouées dans la partie (5 ou 10) */
+  roundCount?: RoundCount;
   completedAt: string;
 }
 
@@ -144,6 +148,10 @@ export interface GameProps {
   seed: string;
   mode: GameMode;
   variantId?: string;
+  /** Nombre de manches sélectionné (5 ou 10) */
+  roundCount?: RoundCount;
+  /** Libellé du bouton de continuation (ex: "Manche suivante" en série) */
+  continueLabel?: string;
   /** Permet au jeu d'informer le shell si le joueur change de variante en cours de route */
   onVariantChange?: (variantId: string) => void;
   /** Nom du joueur actif (utile en Pass & Play) */

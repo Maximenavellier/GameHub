@@ -32,6 +32,7 @@ export function WordleGame({
   seed,
   mode,
   variantId = "classique",
+  continueLabel,
   onVariantChange,
   playerName,
   onComplete,
@@ -448,7 +449,7 @@ export function WordleGame({
       {/* Clavier virtuel AZERTY tactile ou barre de fin persistante */}
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Bravo ! Mot trouvé en ${guesses.length}/${MAX_ATTEMPTS}`

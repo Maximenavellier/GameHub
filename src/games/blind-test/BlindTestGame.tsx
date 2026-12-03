@@ -39,6 +39,7 @@ function normStr(s: string): string {
 export function BlindTestGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -447,7 +448,7 @@ export function BlindTestGame({
 
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={`${targetTrack.artist} — ${targetTrack.title}`}
           subtext={
             pendingResult.won

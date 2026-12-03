@@ -117,6 +117,7 @@ function parseWikiHtmlToBlocks(html: string): ArticleBlock[] {
 export function WikiRaceGame({
   seed,
   mode,
+  continueLabel,
   playerName,
   onComplete,
 }: GameProps) {
@@ -330,7 +331,7 @@ export function WikiRaceGame({
       {/* Feuille encyclopédique interactive avec transition fluide */}
       {pendingResult ? (
         <GameContinueBar
-          label="Voir le score final"
+          label={continueLabel ?? "Voir le score final"}
           summary={
             pendingResult.won
               ? `Objectif « ${pair.target} » atteint en ${pendingResult.primaryMetric} !`
