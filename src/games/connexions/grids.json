@@ -1,0 +1,290 @@
+[
+  {
+    "id": "g01",
+    "groups": [
+      { "difficulty": 0, "title": "Fromages français AOP", "words": ["COMTÉ", "ROQUEFORT", "CAMEMBERT", "REBLOCHON"] },
+      { "difficulty": 1, "title": "Planètes telluriques", "words": ["MERCURE", "VÉNUS", "TERRE", "MARS"] },
+      { "difficulty": 2, "title": "Films de Christopher Nolan", "words": ["INCEPTION", "MEMENTO", "TENET", "DUNKERQUE"] },
+      { "difficulty": 3, "title": "___ DE TERRE", "words": ["POMME", "TREMBLEMENT", "MÈRE", "COUP"] }
+    ]
+  },
+  {
+    "id": "g02",
+    "groups": [
+      { "difficulty": 0, "title": "Couleurs d'un jeu de cartes", "words": ["COEUR", "CARREAU", "TRÈFLE", "PIQUE"] },
+      { "difficulty": 1, "title": "Capitales nordiques", "words": ["OSLO", "STOCKHOLM", "HELSINKI", "COPENHAGUE"] },
+      { "difficulty": 2, "title": "Instruments à vent", "words": ["FLÛTE", "CLARINETTE", "TROMPETTE", "SAXOPHONE"] },
+      { "difficulty": 3, "title": "Mots précédant « BLANC »", "words": ["VIN", "CHEVAL", "OURS", "BONNET"] }
+    ]
+  },
+  {
+    "id": "g03",
+    "groups": [
+      { "difficulty": 0, "title": "Fruits à noyau", "words": ["PÊCHE", "ABRICOT", "CERISE", "PRUNE"] },
+      { "difficulty": 1, "title": "Fleuves français", "words": ["SEINE", "LOIRE", "RHÔNE", "GARONNE"] },
+      { "difficulty": 2, "title": "Personnages de Nintendo", "words": ["MARIO", "ZELDA", "KIRBY", "SAMUS"] },
+      { "difficulty": 3, "title": "Peut être « NOIR »", "words": ["CHOCOLAT", "TROU", "MARCHÉ", "HUMOUR"] }
+    ]
+  },
+  {
+    "id": "g04",
+    "groups": [
+      { "difficulty": 0, "title": "Pièces d'échecs", "words": ["TOUR", "FOU", "CAVALIER", "DAME"] },
+      { "difficulty": 1, "title": "Sports de raquette", "words": ["TENNIS", "PADEL", "SQUASH", "BADMINTON"] },
+      { "difficulty": 2, "title": "Pâtes italiennes", "words": ["PENNE", "FUSILLI", "RAVIOLI", "GNOCCHI"] },
+      { "difficulty": 3, "title": "Quartiers ou monuments parisiens", "words": ["LOUVRE", "BASTILLE", "OPÉRA", "NATION"] }
+    ]
+  },
+  {
+    "id": "g05",
+    "groups": [
+      { "difficulty": 0, "title": "Épices courantes", "words": ["CURRY", "PAPRIKA", "CUMIN", "SAFRAN"] },
+      { "difficulty": 1, "title": "Îles de Méditerranée", "words": ["CORSE", "SICILE", "CRÈTE", "MALTE"] },
+      { "difficulty": 2, "title": "Peintres impressionnistes", "words": ["MONET", "RENOIR", "DEGAS", "PISSARRO"] },
+      { "difficulty": 3, "title": "Aussi des marques de voitures", "words": ["JAGUAR", "LOTUS", "TESLA", "MINI"] }
+    ]
+  },
+  {
+    "id": "g06",
+    "groups": [
+      { "difficulty": 0, "title": "Mois de 31 jours", "words": ["JANVIER", "MARS", "JUILLET", "OCTOBRE"] },
+      { "difficulty": 1, "title": "Sagas de science-fiction", "words": ["DUNE", "MATRIX", "ALIEN", "AVATAR"] },
+      { "difficulty": 2, "title": "Danses de salon", "words": ["VALSE", "TANGO", "SALSA", "RUMBA"] },
+      { "difficulty": 3, "title": "COUP DE ___", "words": ["FOUDRE", "MAÎTRE", "FIL", "TÊTE"] }
+    ]
+  },
+  {
+    "id": "g07",
+    "groups": [
+      { "difficulty": 0, "title": "Légumes racines", "words": ["CAROTTE", "NAVET", "RADIS", "PANAI"] },
+      { "difficulty": 1, "title": "Monnaies mondiales", "words": ["EURO", "YEN", "DOLLAR", "ROUPIE"] },
+      { "difficulty": 2, "title": "Héros de bande dessinée", "words": ["TINTIN", "ASTÉRIX", "SPIROU", "GASTON"] },
+      { "difficulty": 3, "title": "Rues ou places célèbres", "words": ["BROADWAY", "ABBEY", "CHAMPS", "WALL"] }
+    ]
+  },
+  {
+    "id": "g08",
+    "groups": [
+      { "difficulty": 0, "title": "Boissons chaudes", "words": ["CAFÉ", "THÉ", "TISANE", "MATCHA"] },
+      { "difficulty": 1, "title": "Chaînes de montagnes", "words": ["ALPES", "ANDES", "PYRÉNÉES", "HIMALAYA"] },
+      { "difficulty": 2, "title": "Groupes de rock britanniques", "words": ["QUEEN", "OASIS", "MUSE", "BLUR"] },
+      { "difficulty": 3, "title": "Mots suivis de « ROUGE »", "words": ["TAPI", "FEU", "VIN", "FIL"] }
+    ]
+  },
+  {
+    "id": "g09",
+    "groups": [
+      { "difficulty": 0, "title": "Félins sauvages", "words": ["TIGRE", "LION", "PUMA", "LYNX"] },
+      { "difficulty": 1, "title": "Langages de programmation", "words": ["PYTHON", "RUST", "SWIFT", "JAVA"] },
+      { "difficulty": 2, "title": "Desserts français", "words": ["ÉCLAIR", "MACARON", "FLAN", "CANELÉ"] },
+      { "difficulty": 3, "title": "Aussi des noms d'éléments chimiques", "words": ["OR", "FER", "MERCURE", "ARGENT"] }
+    ]
+  },
+  {
+    "id": "g10",
+    "groups": [
+      { "difficulty": 0, "title": "Vêtements d'hiver", "words": ["ÉCHARPE", "BONNET", "MANTEAU", "MOUFLE"] },
+      { "difficulty": 1, "title": "Villes d'Italie", "words": ["VENISE", "FLORENCE", "MILAN", "NAPLES"] },
+      { "difficulty": 2, "title": "Studios d'animation", "words": ["PIXAR", "GHIBLI", "DISNEY", "ILLUMINATION"] },
+      { "difficulty": 3, "title": "___ DE MER", "words": ["FRUITS", "ÉTOILE", "MAL", "LOUPS"] }
+    ]
+  },
+  {
+    "id": "g11",
+    "groups": [
+      { "difficulty": 0, "title": "Oiseaux rapaces", "words": ["AIGLE", "FAUCON", "HIBOU", "BUSE"] },
+      { "difficulty": 1, "title": "Stations de ski françaises", "words": ["CHAMONIX", "TIGNES", "COURCHEVEL", "VALMOREL"] },
+      { "difficulty": 2, "title": "Jeux de société cultes", "words": ["CATANE", "RISK", "CLUEDO", "SCRABBLE"] },
+      { "difficulty": 3, "title": "Aussi des notes de musique (anagrammes/exact)", "words": ["SOL", "LA", "MI", "SI"] }
+    ]
+  },
+  {
+    "id": "g12",
+    "groups": [
+      { "difficulty": 0, "title": "Types de nuages", "words": ["CUMULUS", "CIRRUS", "STRATUS", "NIMBUS"] },
+      { "difficulty": 1, "title": "Plats japonais", "words": ["SUSHI", "RAMEN", "GYOZA", "UDON"] },
+      { "difficulty": 2, "title": "Réalisateurs français", "words": ["GODARD", "TRUFFAUT", "AUDIARD", "SCIAMMA"] },
+      { "difficulty": 3, "title": "Contiennent un animal caché", "words": ["CHATEAU", "RATELIER", "LIONCEAU", "OURSIN"] }
+    ]
+  },
+  {
+    "id": "g13",
+    "groups": [
+      { "difficulty": 0, "title": "Pierres précieuses", "words": ["DIAMANT", "RUBIS", "SAPHIR", "ÉMERAUDE"] },
+      { "difficulty": 1, "title": "Volcans célèbres", "words": ["ETNA", "VÉSUVE", "FUJI", "STROMBOLI"] },
+      { "difficulty": 2, "title": "Séries HBO cultes", "words": ["SOPRANO", "SUCCESSION", "EUPHORIA", "CHERNOBYL"] },
+      { "difficulty": 3, "title": "___ D'OR", "words": ["PALME", "BALLON", "AGE", "RÈGLE"] }
+    ]
+  },
+  {
+    "id": "g14",
+    "groups": [
+      { "difficulty": 0, "title": "Arbres feuillus", "words": ["CHÊNE", "HÊTRE", "BOULEAU", "ÉRABLE"] },
+      { "difficulty": 1, "title": "Déserts du monde", "words": ["SAHARA", "GOBI", "ATACAMA", "KALAHARI"] },
+      { "difficulty": 2, "title": "Écrivains du XIXe siècle", "words": ["HUGO", "ZOLA", "BALZAC", "FLAUBERT"] },
+      { "difficulty": 3, "title": "Peut être « BLEU »", "words": ["FROMAGE", "SANG", "CIEL", "CORDON"] }
+    ]
+  },
+  {
+    "id": "g15",
+    "groups": [
+      { "difficulty": 0, "title": "Outils de bricolage", "words": ["MARTEAU", "SCIE", "PINCE", "TOURNEVIS"] },
+      { "difficulty": 1, "title": "Villes d'Espagne", "words": ["SÉVILLE", "VALENCE", "BILBAO", "GRENADE"] },
+      { "difficulty": 2, "title": "Dieux grecs de l'Olympe", "words": ["ZEUS", "ATHÉNA", "APOLLON", "HERMÈS"] },
+      { "difficulty": 3, "title": "Mots liés au tennis", "words": ["SET", "ACE", "SMASH", "LOB"] }
+    ]
+  },
+  {
+    "id": "g16",
+    "groups": [
+      { "difficulty": 0, "title": "Poissons consommés", "words": ["SAUMON", "THON", "CABILLAUD", "SARDINE"] },
+      { "difficulty": 1, "title": "Pays d'Amérique centrale", "words": ["PANAMA", "BELIZE", "HONDURAS", "GUATEMALA"] },
+      { "difficulty": 2, "title": "Rappeurs francophones", "words": ["ORELSAN", "NEKFEU", "DAMSO", "SCH"] },
+      { "difficulty": 3, "title": "Aussi des polices de caractères", "words": ["IMPACT", "COURIER", "ARIAL", "GEORGIA"] }
+    ]
+  },
+  {
+    "id": "g17",
+    "groups": [
+      { "difficulty": 0, "title": "Pièces d'une maison", "words": ["SALON", "CUISINE", "GRENIER", "CELLIER"] },
+      { "difficulty": 1, "title": "Lunes du système solaire", "words": ["EUROPE", "TITAN", "PHOBOS", "IO"] },
+      { "difficulty": 2, "title": "Genres cinématographiques", "words": ["WESTERN", "THRILLER", "COMÉDIE", "BIOPIC"] },
+      { "difficulty": 3, "title": "___ DE PARIS", "words": ["NOTRE-DAME", "OPÉRA", "MÉTRO", "TOUR"] }
+    ]
+  },
+  {
+    "id": "g18",
+    "groups": [
+      { "difficulty": 0, "title": "Herbes aromatiques", "words": ["BASILIC", "THYM", "ROMARIN", "MENTHE"] },
+      { "difficulty": 1, "title": "Mers du globe", "words": ["BALTIQUE", "CASPIENNE", "ÉGÉE", "ADRIATIQUE"] },
+      { "difficulty": 2, "title": "Composants d'ordinateur", "words": ["RAM", "SSD", "GPU", "CPU"] },
+      { "difficulty": 3, "title": "Palindromes français", "words": ["KAYAK", "RADAR", "LAVAL", "CIVIC"] }
+    ]
+  },
+  {
+    "id": "g19",
+    "groups": [
+      { "difficulty": 0, "title": "Animaux d'Australie", "words": ["KOALA", "KANGOUROU", "WOMBAT", "DINGO"] },
+      { "difficulty": 1, "title": "Villes du Japon", "words": ["TOKYO", "KYOTO", "OSAKA", "SAPPORO"] },
+      { "difficulty": 2, "title": "Styles musicaux", "words": ["JAZZ", "FUNK", "SOUL", "BLUES"] },
+      { "difficulty": 3, "title": "Précèdent « CHAUD »", "words": ["POINT", "SANG", "CHIEN", "VIN"] }
+    ]
+  },
+  {
+    "id": "g20",
+    "groups": [
+      { "difficulty": 0, "title": "Agrumes", "words": ["CITRON", "ORANGE", "CLÉMENTINE", "YUZU"] },
+      { "difficulty": 1, "title": "Régions viticoles", "words": ["ALSACE", "BOURGOGNE", "CHAMPAGNE", "BORDEAUX"] },
+      { "difficulty": 2, "title": "Jeux vidéo indépendants cultes", "words": ["HADES", "CELESTE", "UNDERTALE", "LIMBO"] },
+      { "difficulty": 3, "title": "Mots liés à la photographie", "words": ["FLASH", "ZOOM", "CADRE", "OBTURATEUR"] }
+    ]
+  },
+  {
+    "id": "g21",
+    "groups": [
+      { "difficulty": 0, "title": "Matières textiles", "words": ["COTON", "LIN", "SOIE", "LAINE"] },
+      { "difficulty": 1, "title": "Capitales d'Amérique du Sud", "words": ["LIMA", "QUITO", "BOGOTA", "SANTIAGO"] },
+      { "difficulty": 2, "title": "Personnages de Star Wars", "words": ["YODA", "VADOR", "LEIA", "HAN"] },
+      { "difficulty": 3, "title": "Unités de mesure SI", "words": ["WATT", "JOULE", "NEWTON", "VOLT"] }
+    ]
+  },
+  {
+    "id": "g22",
+    "groups": [
+      { "difficulty": 0, "title": "Insectes volants", "words": ["ABEILLE", "GUÊPE", "LIBELLULE", "PAPILLON"] },
+      { "difficulty": 1, "title": "États américains côtiers", "words": ["FLORIDE", "OREGON", "MAINE", "CALIFORNIE"] },
+      { "difficulty": 2, "title": "Grands musées mondiaux", "words": ["PRADO", "ORSAY", "MOMA", "TATE"] },
+      { "difficulty": 3, "title": "Peut être « VERT »", "words": ["THÉ", "HARICOT", "FEU", "ESPACE"] }
+    ]
+  },
+  {
+    "id": "g23",
+    "groups": [
+      { "difficulty": 0, "title": "Céréales", "words": ["BLÉ", "ORGE", "AVOINE", "SEIGLE"] },
+      { "difficulty": 1, "title": "Prix prestigieux", "words": ["NOBEL", "GONCOURT", "PULITZER", "FIELDS"] },
+      { "difficulty": 2, "title": "Personnages de Disney", "words": ["SIMBA", "MULAN", "ARIEL", "ALADDIN"] },
+      { "difficulty": 3, "title": "Mots commençant par un chiffre", "words": ["UNIFORME", "DEUXIÈME", "TROISIÈME", "QUATUOR"] }
+    ]
+  },
+  {
+    "id": "g24",
+    "groups": [
+      { "difficulty": 0, "title": "Moyens de transport sur rail", "words": ["TRAMWAY", "MÉTRO", "TGV", "FUNICULAIRE"] },
+      { "difficulty": 1, "title": "Pays traversés par les Alpes", "words": ["FRANCE", "SUISSE", "AUTRICHE", "ITALIE"] },
+      { "difficulty": 2, "title": "Compositeurs classiques", "words": ["MOZART", "BACH", "CHOPIN", "VIVALDI"] },
+      { "difficulty": 3, "title": "___ DE GLACE", "words": ["ÂGE", "BRISE", "BOULE", "PALACE"] }
+    ]
+  },
+  {
+    "id": "g25",
+    "groups": [
+      { "difficulty": 0, "title": "Fruits rouges", "words": ["FRAISE", "FRAMBOISE", "MYRTILLE", "GROSEILLE"] },
+      { "difficulty": 1, "title": "Villes portuaires françaises", "words": ["MARSEILLE", "BREST", "CALAIS", "SÈTE"] },
+      { "difficulty": 2, "title": "Super-héros Marvel", "words": ["THOR", "HULK", "STORM", "BLADE"] },
+      { "difficulty": 3, "title": "Mots de 5 lettres sans la lettre E", "words": ["PIANO", "RADIO", "ROBOT", "KAYAK"] }
+    ]
+  },
+  {
+    "id": "g26",
+    "groups": [
+      { "difficulty": 0, "title": "Formes géométriques", "words": ["LOSANGE", "TRAPÈZE", "HEXAGONE", "ELLIPSE"] },
+      { "difficulty": 1, "title": "Plats de bistrot français", "words": ["BLANQUETTE", "CASSOULET", "POT-AU-FEU", "TARTARE"] },
+      { "difficulty": 2, "title": "Chanteuses pop", "words": ["ADELE", "BEYONCÉ", "RIHANNA", "SHAKIRA"] },
+      { "difficulty": 3, "title": "Aussi des signes astrologiques", "words": ["BALANCE", "SCORPION", "VERSEAU", "BÉLIER"] }
+    ]
+  },
+  {
+    "id": "g27",
+    "groups": [
+      { "difficulty": 0, "title": "Saisons ou phénomènes météo", "words": ["ORAGE", "GRÊLE", "BRUME", "GIVRE"] },
+      { "difficulty": 1, "title": "Pays d'Afrique du Nord", "words": ["MAROC", "ALGÉRIE", "TUNISIE", "ÉGYPTE"] },
+      { "difficulty": 2, "title": "Jeux de cartes traditionnels", "words": ["BELOTE", "TAROT", "POKER", "BRIDGE"] },
+      { "difficulty": 3, "title": "___ DE FEU", "words": ["COUP", "ARME", "BAPTÊME", "CERCEAU"] }
+    ]
+  },
+  {
+    "id": "g28",
+    "groups": [
+      { "difficulty": 0, "title": "Mammifères marins", "words": ["DAUPHIN", "ORQUE", "PHOQUE", "LAMANTIN"] },
+      { "difficulty": 1, "title": "Villes allemandes", "words": ["MUNICH", "HAMBOURG", "COLOGNE", "DRESDE"] },
+      { "difficulty": 2, "title": "Films de Miyazaki", "words": ["TOTORO", "CHIHIRO", "PONYO", "MONONOKÉ"] },
+      { "difficulty": 3, "title": "Mots utilisés en cuisine (verbes)", "words": ["SAISIR", "MIJOTER", "FLAMBER", "DÉGLACER"] }
+    ]
+  },
+  {
+    "id": "g29",
+    "groups": [
+      { "difficulty": 0, "title": "Objets de bureau", "words": ["AGRAFEUSE", "RÈGLE", "TROMBONE", "SURlIGNEUR"] },
+      { "difficulty": 1, "title": "Sports olympiques d'hiver", "words": ["BIATHLON", "LUGE", "CURLING", "BOBSLEIGH"] },
+      { "difficulty": 2, "title": "Personnages de Harry Potter", "words": ["RON", "HERMIONE", "ROGUE", "DOBBY"] },
+      { "difficulty": 3, "title": "Aussi des parties du corps", "words": ["BASSIN", "CANON", "PALME", "COUDE"] }
+    ]
+  },
+  {
+    "id": "g30",
+    "groups": [
+      { "difficulty": 0, "title": "Pains et viennoiseries", "words": ["BAGUETTE", "BRIOCHE", "CROISSANT", "FOUGASSE"] },
+      { "difficulty": 1, "title": "Rivières ou fleuves d'Europe", "words": ["TAMISE", "DANUBE", "RHIN", "TIBRE"] },
+      { "difficulty": 2, "title": "Consoles de jeux rétro", "words": ["GAMEBOY", "ATARI", "DREAMCAST", "MEGADRIVE"] },
+      { "difficulty": 3, "title": "Mots liés à la navigation", "words": ["BÂBORD", "TRIBORD", "POUPE", "PROUE"] }
+    ]
+  },
+  {
+    "id": "g31",
+    "groups": [
+      { "difficulty": 0, "title": "Légumes d'été (ratatouille)", "words": ["COURGETTE", "AUBERGINE", "POIVRON", "TOMATE"] },
+      { "difficulty": 1, "title": "Architectures antiques", "words": ["PYRAMIDE", "COLISÉE", "PARTHÉNON", "ZIGGOURAT"] },
+      { "difficulty": 2, "title": "Marques de sport", "words": ["NIKE", "ADIDAS", "PUMA", "ASICS"] },
+      { "difficulty": 3, "title": "___ DE NUIT", "words": ["BOÎTE", "TABLE", "OISEAU", "GARDE"] }
+    ]
+  },
+  {
+    "id": "g32",
+    "groups": [
+      { "difficulty": 0, "title": "Métaux courants", "words": ["CUIVRE", "ZINC", "ÉTAIN", "PLOMB"] },
+      { "difficulty": 1, "title": "Îles d'Outre-mer françaises", "words": ["RÉUNION", "MARTINIQUE", "GUADELOUPE", "MAYOTTE"] },
+      { "difficulty": 2, "title": "Séries animées cultes", "words": ["NARUTO", "AKIRA", "ARCANE", "SIMPSON"] },
+      { "difficulty": 3, "title": "Finissent par « -EAU »", "words": ["CHÂTEAU", "BATEAU", "MUSEAU", "CERVEAU"] }
+    ]
+  }
+]

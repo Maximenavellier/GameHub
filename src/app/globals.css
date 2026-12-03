@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F7F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFECE4;
+  --ink-primary: #181A1F;
+  --ink-secondary: #595E6B;
+  --border-soft: #D8D3C8;
+  --border-strong: #181A1F;
+  --accent-primary: #2558F5;
+  --accent-primary-shadow: #1638A8;
+  --accent-j2: #D94E2A;
+  --state-success: #16803C;
+  --state-success-shadow: #0F5729;
+  --state-warning: #D48806;
+  --state-warning-shadow: #925D04;
+  --state-error: #C82829;
+  --tile-absent: #646A78;
+  --tile-absent-shadow: #434852;
+}
+
+.dark {
+  --bg-canvas: #121316;
+  --bg-surface: #1B1D22;
+  --bg-subtle: #24272F;
+  --ink-primary: #F4F2EC;
+  --ink-secondary: #9DA3B0;
+  --border-soft: #323642;
+  --border-strong: #4A5060;
+  --accent-primary: #4C7BFF;
+  --accent-primary-shadow: #1E40AF;
+  --accent-j2: #E86A4A;
+  --state-success: #22994D;
+  --state-success-shadow: #146331;
+  --state-warning: #E5A020;
+  --state-warning-shadow: #9A690E;
+  --state-error: #E5484D;
+  --tile-absent: #484E5C;
+  --tile-absent-shadow: #2E323C;
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-pixel: var(--font-silkscreen), monospace;
+  --font-cinema: var(--font-bebas-neue), Impact, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Motifs de fond subtils pour les pages de jeu */
+.pattern-dots {
+  background-image: radial-gradient(var(--border-soft) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pattern-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border-soft) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-soft) 45%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.pattern-paper {
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-soft) 30%, transparent) 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+
+/* Focus clavier toujours net */
+*:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Animations tactiles Wordle */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake-x 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.animate-pop {
+  animation: pop-in 0.14s ease-out both;
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "id": "population",
+    "title": "Population totale",
+    "category": "Démographie",
+    "note": "L'Inde et la Chine dépassent chacune 1,4 milliard d'habitants.",
+    "values": { "356": 100, "156": 98, "840": 32, "360": 26, "586": 23, "566": 21, "076": 20, "050": 17, "643": 14, "484": 13, "392": 12, "231": 12, "608": 11, "818": 11, "704": 10, "180": 10, "792": 9, "364": 9, "276": 8, "764": 7, "826": 7, "250": 7, "380": 6, "710": 6 }
+  },
+  {
+    "id": "area",
+    "title": "Superficie terrestre",
+    "category": "Géographie",
+    "note": "La Russie couvre plus de 17 millions de km², suivie du Canada et de la Chine.",
+    "values": { "643": 100, "124": 62, "156": 60, "840": 59, "076": 53, "036": 48, "356": 24, "032": 21, "398": 20, "012": 18, "180": 17, "682": 16, "304": 16, "484": 15, "360": 14, "729": 14, "434": 13, "364": 12, "496": 12, "604": 10 }
+  },
+  {
+    "id": "coffee-prod",
+    "title": "Production mondiale de café",
+    "category": "Agriculture",
+    "note": "Le Brésil produit à lui seul plus d'un tiers du café mondial, suivi du Vietnam et de la Colombie.",
+    "values": { "076": 100, "704": 54, "170": 38, "360": 34, "231": 28, "340": 22, "356": 18, "800": 17, "484": 15, "604": 14, "320": 13, "188": 10, "404": 8, "834": 7 }
+  },
+  {
+    "id": "wine-prod",
+    "title": "Production mondiale de vin",
+    "category": "Gastronomie",
+    "note": "Le trio Italie, France et Espagne domine largement la production viticole.",
+    "values": { "380": 100, "250": 96, "724": 78, "840": 52, "036": 34, "152": 32, "032": 30, "710": 26, "276": 24, "620": 22, "156": 16, "642": 14, "554": 12, "300": 10 }
+  },
+  {
+    "id": "nuclear-share",
+    "title": "Part du nucléaire dans l'électricité",
+    "category": "Énergie",
+    "note": "La France est en tête mondiale avec environ deux tiers de son électricité d'origine nucléaire.",
+    "values": { "250": 100, "703": 86, "804": 76, "348": 68, "056": 64, "246": 58, "203": 54, "756": 52, "100": 50, "752": 46, "410": 44, "724": 32, "643": 30, "840": 28, "124": 24, "826": 22, "392": 14, "156": 10 }
+  },
+  {
+    "id": "olympic-gold",
+    "title": "Médailles d'or olympiques (histoire)",
+    "category": "Sport",
+    "note": "Les États-Unis dominent le classement historique devant la Russie/URSS, l'Allemagne, le Royaume-Uni et la Chine.",
+    "values": { "840": 100, "643": 62, "276": 44, "826": 40, "156": 39, "250": 37, "380": 35, "392": 29, "036": 27, "348": 25, "752": 24, "578": 23, "410": 20, "528": 19, "124": 18, "076": 10 }
+  },
+  {
+    "id": "islands-count",
+    "title": "Nombre d'îles recensées",
+    "category": "Géographie",
+    "note": "La Suède, la Norvège et la Finlande comptent des centaines de milliers d'îles et îlots.",
+    "values": { "752": 100, "578": 92, "246": 72, "124": 34, "840": 22, "360": 21, "392": 18, "036": 15, "608": 14, "152": 12, "826": 11, "300": 10, "191": 8 }
+  },
+  {
+    "id": "volcanoes",
+    "title": "Nombre de volcans actifs ou holocènes",
+    "category": "Nature",
+    "note": "La ceinture de feu du Pacifique concentre la majorité des volcans (États-Unis, Russie, Indonésie, Japon, Chili).",
+    "values": { "840": 100, "643": 94, "360": 88, "392": 78, "152": 66, "231": 42, "484": 34, "608": 32, "352": 30, "218": 28, "032": 26, "554": 22, "380": 18, "170": 16, "604": 16 }
+  },
+  {
+    "id": "nobel-prizes",
+    "title": "Lauréats du prix Nobel",
+    "category": "Science & Culture",
+    "note": "Les États-Unis, le Royaume-Uni, l'Allemagne et la France regroupent la majorité des lauréats.",
+    "values": { "840": 100, "826": 44, "276": 38, "250": 30, "752": 18, "643": 16, "392": 15, "124": 14, "756": 14, "040": 12, "528": 11, "380": 11, "616": 10, "208": 8, "578": 8, "036": 8, "356": 7, "156": 6 }
+  },
+  {
+    "id": "cocoa-prod",
+    "title": "Production mondiale de cacao",
+    "category": "Agriculture",
+    "note": "La Côte d'Ivoire et le Ghana produisent ensemble près de 60 % du cacao mondial.",
+    "values": { "384": 100, "288": 52, "360": 34, "218": 24, "120": 20, "566": 19, "076": 17, "604": 12, "170": 8, "484": 6 }
+  },
+  {
+    "id": "tea-consumption",
+    "title": "Consommation de thé par habitant",
+    "category": "Gastronomie",
+    "note": "La Turquie est numéro 1 mondial devant l'Irlande, le Royaume-Uni et le Maroc.",
+    "values": { "792": 100, "372": 72, "826": 64, "364": 54, "643": 48, "504": 46, "554": 42, "152": 40, "818": 38, "616": 36, "392": 34, "682": 32, "156": 28, "356": 24, "586": 28, "404": 22 }
+  },
+  {
+    "id": "oil-reserves",
+    "title": "Réserves prouvées de pétrole",
+    "category": "Énergie",
+    "note": "Le Venezuela, l'Arabie saoudite, l'Iran et le Canada possèdent les plus vastes réserves.",
+    "values": { "862": 100, "682": 90, "364": 68, "124": 58, "368": 50, "414": 38, "784": 36, "643": 32, "434": 22, "840": 20, "566": 16, "398": 14, "156": 12, "634": 12, "076": 10 }
+  },
+  {
+    "id": "cheese-cons",
+    "title": "Consommation de fromage par habitant",
+    "category": "Gastronomie",
+    "note": "L'Europe de l'Ouest et du Nord (France, Danemark, Islande, Allemagne, Suisse) domine largement.",
+    "values": { "250": 100, "208": 96, "352": 94, "246": 90, "276": 86, "756": 82, "380": 80, "528": 78, "300": 76, "040": 74, "752": 70, "578": 68, "056": 64, "840": 62, "124": 54, "826": 44, "032": 42 }
+  },
+  {
+    "id": "timezones",
+    "title": "Nombre de fuseaux horaires (territoires inclus)",
+    "category": "Géographie",
+    "note": "Grâce à ses outre-mer, la France compte 12 fuseaux horaires, devant la Russie (11) et les États-Unis (11).",
+    "values": { "250": 100, "643": 92, "840": 92, "036": 75, "826": 75, "124": 55, "208": 45, "554": 45, "076": 38, "484": 38, "360": 30, "152": 25, "398": 20 }
+  },
+  {
+    "id": "high-speed-rail",
+    "title": "Réseau ferroviaire à grande vitesse (km)",
+    "category": "Transport",
+    "note": "La Chine possède plus des deux tiers du réseau TGV mondial, devant l'Espagne, le Japon et la France.",
+    "values": { "156": 100, "724": 36, "392": 32, "250": 28, "276": 20, "792": 18, "246": 14, "380": 14, "410": 13, "752": 12, "840": 10, "504": 8, "682": 8, "826": 6 }
+  },
+  {
+    "id": "world-cup-titles",
+    "title": "Titres de Coupe du monde de football",
+    "category": "Sport",
+    "note": "Seuls 8 pays ont remporté le trophée : Brésil (5), Allemagne (4), Italie (4), Argentine (3), France (2), Uruguay (2), Angleterre (1), Espagne (1).",
+    "values": { "076": 100, "276": 80, "380": 80, "032": 60, "250": 40, "858": 40, "826": 25, "724": 25 }
+  },
+  {
+    "id": "unesco-sites",
+    "title": "Sites inscrits au patrimoine mondial de l'UNESCO",
+    "category": "Culture",
+    "note": "L'Italie, la Chine, l'Allemagne, la France et l'Espagne comptent le plus de sites classés.",
+    "values": { "380": 100, "156": 96, "276": 88, "250": 86, "724": 82, "356": 70, "484": 60, "826": 58, "643": 52, "364": 46, "392": 44, "840": 44, "076": 40, "036": 35, "124": 35, "792": 35, "300": 32 }
+  },
+  {
+    "id": "forest-area",
+    "title": "Surface forestière totale",
+    "category": "Nature",
+    "note": "La Russie (taïga), le Brésil (Amazonie), le Canada, les États-Unis et la Chine dominent.",
+    "values": { "643": 100, "076": 64, "124": 46, "840": 42, "156": 30, "036": 22, "180": 20, "360": 18, "604": 15, "356": 14, "484": 13, "170": 12, "024": 12, "068": 11 }
+  },
+  {
+    "id": "life-expectancy",
+    "title": "Espérance de vie à la naissance",
+    "category": "Santé",
+    "note": "Le Japon, la Suisse, l'Espagne, l'Italie, la Corée du Sud et la France dépassent 83 ans.",
+    "values": { "392": 100, "756": 96, "724": 94, "380": 93, "410": 93, "036": 92, "752": 91, "578": 91, "250": 90, "124": 88, "352": 88, "376": 88, "554": 86, "372": 85, "528": 84, "826": 82, "276": 81, "840": 70, "156": 68, "076": 62, "356": 48, "566": 20 }
+  },
+  {
+    "id": "renewable-elec",
+    "title": "Part d'électricité renouvelable (hydro, éolien, géothermie)",
+    "category": "Énergie",
+    "note": "L'Islande, la Norvège, le Costa Rica, le Paraguay et le Brésil approchent ou atteignent 90–100 %.",
+    "values": { "352": 100, "578": 99, "600": 99, "188": 98, "524": 95, "180": 94, "231": 94, "858": 92, "076": 88, "554": 84, "040": 78, "208": 78, "170": 72, "752": 68, "124": 68, "620": 62, "276": 52, "724": 50, "250": 26, "840": 22 }
+  },
+  {
+    "id": "billionaires",
+    "title": "Nombre de milliardaires",
+    "category": "Économie",
+    "note": "Les États-Unis et la Chine concentrent près de la moitié des milliardaires mondiaux.",
+    "values": { "840": 100, "156": 62, "356": 34, "276": 26, "643": 24, "380": 16, "076": 15, "124": 14, "826": 13, "250": 13, "392": 12, "756": 11, "036": 11, "752": 10, "410": 10 }
+  },
+  {
+    "id": "tourists",
+    "title": "Arrivées de touristes internationaux par an",
+    "category": "Tourisme",
+    "note": "La France reste la première destination mondiale devant l'Espagne, les États-Unis et l'Italie.",
+    "values": { "250": 100, "724": 90, "840": 76, "380": 66, "792": 62, "484": 48, "826": 44, "276": 42, "300": 38, "040": 36, "764": 36, "392": 34, "156": 32, "620": 30, "682": 28, "784": 26 }
+  },
+  {
+    "id": "chess-gm",
+    "title": "Nombre de Grands Maîtres aux échecs",
+    "category": "Jeux",
+    "note": "La Russie, les États-Unis, l'Allemagne, l'Inde et l'Ukraine dominent le classement.",
+    "values": { "643": 100, "840": 52, "276": 48, "356": 46, "804": 44, "348": 32, "250": 30, "688": 30, "724": 29, "616": 28, "156": 26, "528": 20, "826": 20, "376": 20, "203": 18 }
+  },
+  {
+    "id": "rice-prod",
+    "title": "Production mondiale de riz",
+    "category": "Agriculture",
+    "note": "La Chine et l'Inde produisent plus de la moitié du riz mondial.",
+    "values": { "156": 100, "356": 94, "050": 36, "360": 34, "704": 28, "764": 22, "104": 18, "608": 16, "586": 12, "392": 10, "076": 10, "116": 10, "840": 8 }
+  },
+  {
+    "id": "ev-adoption",
+    "title": "Part de voitures électriques dans les ventes neuves",
+    "category": "Transport",
+    "note": "La Norvège dépasse 85 % de voitures neuves électriques, suivie par l'Islande, la Suède et la Chine.",
+    "values": { "578": 100, "352": 76, "752": 66, "246": 58, "208": 54, "528": 50, "156": 48, "056": 42, "756": 38, "276": 34, "250": 32, "826": 32, "620": 30, "410": 20, "840": 18, "124": 18 }
+  },
+  {
+    "id": "cinema-prod",
+    "title": "Nombre de longs-métrages produits par an",
+    "category": "Cinéma",
+    "note": "L'Inde (Bollywood/Tollywood), le Nigeria (Nollywood), la Chine et les États-Unis produisent le plus de films.",
+    "values": { "356": 100, "566": 68, "156": 52, "840": 48, "392": 42, "410": 32, "250": 26, "380": 24, "826": 22, "724": 22, "276": 20, "484": 18, "076": 16, "032": 16 }
+  },
+  {
+    "id": "bicycle-use",
+    "title": "Part des déplacements quotidiens à vélo",
+    "category": "Transport",
+    "note": "Les Pays-Bas et le Danemark sont champions du monde du vélo utilitaire.",
+    "values": { "528": 100, "208": 78, "276": 50, "752": 48, "246": 46, "056": 44, "392": 44, "756": 36, "156": 34, "578": 30, "040": 28, "250": 20, "380": 18 }
+  },
+  {
+    "id": "copper-prod",
+    "title": "Production mondiale de cuivre",
+    "category": "Industrie",
+    "note": "Le Chili, le Pérou et la RD Congo extraient plus de la moitié du cuivre mondial.",
+    "values": { "152": 100, "604": 54, "180": 50, "156": 38, "840": 28, "643": 22, "360": 20, "036": 19, "894": 18, "484": 17, "398": 15, "124": 14, "616": 11 }
+  },
+  {
+    "id": "border-neighbors",
+    "title": "Nombre de pays frontaliers terrestres",
+    "category": "Géographie",
+    "note": "La Chine et la Russie partagent des frontières terrestres avec 14 pays, suivies du Brésil (10).",
+    "values": { "156": 100, "643": 100, "076": 74, "276": 68, "180": 68, "250": 62, "792": 60, "040": 60, "834": 60, "894": 60, "688": 60, "356": 54, "364": 54, "682": 54, "012": 54, "466": 54, "729": 54, "804": 54 }
+  },
+  {
+    "id": "languages-spoken",
+    "title": "Nombre de langues vivantes parlées",
+    "category": "Culture",
+    "note": "L'Indonésie, le Nigeria, l'Inde, les États-Unis et le Brésil abritent des centaines de langues.",
+    "values": { "360": 100, "566": 78, "356": 66, "840": 50, "156": 46, "484": 44, "120": 42, "036": 40, "076": 36, "180": 34, "608": 30, "104": 22, "643": 22, "124": 18 }
+  },
+  {
+    "id": "gold-prod",
+    "title": "Production mondiale d'or",
+    "category": "Industrie",
+    "note": "La Chine, l'Australie, la Russie, le Canada et les États-Unis mènent l'extraction aurifère.",
+    "values": { "156": 100, "036": 86, "643": 84, "124": 56, "840": 48, "288": 38, "398": 36, "484": 34, "360": 32, "710": 30, "604": 28, "860": 28, "076": 24, "466": 20 }
+  },
+  {
+    "id": "skyscrapers",
+    "title": "Nombre de gratte-ciels (> 150 m)",
+    "category": "Architecture",
+    "note": "La Chine concentre plus de la moitié des gratte-ciels de la planète, suivie des États-Unis et des Émirats.",
+    "values": { "156": 100, "840": 42, "784": 26, "392": 22, "410": 22, "458": 20, "036": 16, "124": 15, "360": 14, "608": 13, "764": 12, "356": 12, "076": 11, "643": 10, "792": 9, "826": 8, "250": 5 }
+  }
+]
