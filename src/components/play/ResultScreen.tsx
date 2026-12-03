@@ -221,7 +221,11 @@ export function ResultScreen({
 
           {resultP1.answerRevealed ? (
             <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-              Le mot était{" "}
+              {resultP1.gameId === "wordle-fr"
+                ? "Le mot était "
+                : resultP1.answerRevealed.includes(":")
+                  ? ""
+                  : "Réponse : "}
               <span className="rounded-md border border-[var(--border-soft)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono font-bold tracking-wider text-[var(--ink-primary)]">
                 {resultP1.answerRevealed}
               </span>
@@ -248,6 +252,32 @@ export function ResultScreen({
               </p>
             </div>
           </div>
+
+          {resultP1.rounds && resultP1.rounds.length > 1 ? (
+            <div className="mt-5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-subtle)] p-4 text-left">
+              <p className="mb-2.5 text-xs font-semibold text-[var(--ink-secondary)]">
+                Détail manche par manche
+              </p>
+              <div className="space-y-2">
+                {resultP1.rounds.map((r, idx) => (
+                  <div
+                    key={`${r.label}-${idx}`}
+                    className="grid grid-cols-[1fr_auto_auto] items-center gap-3 text-sm"
+                  >
+                    <span className="truncate font-medium text-[var(--ink-primary)]">
+                      {r.label}
+                    </span>
+                    <span className="font-mono text-xs text-[var(--ink-secondary)]">
+                      {r.metric ?? (r.won ? "OK" : "—")}
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[var(--ink-primary)]">
+                      {r.score} pts
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -298,7 +328,7 @@ export function ResultScreen({
           {resultP1.sharePattern ? (
             <TactileButton variant="ghost" size="sm" onClick={handleCopyPattern}>
               {copiedPattern ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copiedPattern ? "Grille copiée" : "Copier la grille"}</span>
+              <span>{copiedPattern ? "Résultat copié" : "Partager le résultat"}</span>
             </TactileButton>
           ) : (
             <span />

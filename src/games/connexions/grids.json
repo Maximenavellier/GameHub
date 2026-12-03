@@ -56,7 +56,7 @@
   {
     "id": "g07",
     "groups": [
-      { "difficulty": 0, "title": "Légumes racines", "words": ["CAROTTE", "NAVET", "RADIS", "PANAI"] },
+      { "difficulty": 0, "title": "Légumes racines", "words": ["CAROTTE", "NAVET", "RADIS", "PANAIS"] },
       { "difficulty": 1, "title": "Monnaies mondiales", "words": ["EURO", "YEN", "DOLLAR", "ROUPIE"] },
       { "difficulty": 2, "title": "Héros de bande dessinée", "words": ["TINTIN", "ASTÉRIX", "SPIROU", "GASTON"] },
       { "difficulty": 3, "title": "Rues ou places célèbres", "words": ["BROADWAY", "ABBEY", "CHAMPS", "WALL"] }
@@ -68,7 +68,7 @@
       { "difficulty": 0, "title": "Boissons chaudes", "words": ["CAFÉ", "THÉ", "TISANE", "MATCHA"] },
       { "difficulty": 1, "title": "Chaînes de montagnes", "words": ["ALPES", "ANDES", "PYRÉNÉES", "HIMALAYA"] },
       { "difficulty": 2, "title": "Groupes de rock britanniques", "words": ["QUEEN", "OASIS", "MUSE", "BLUR"] },
-      { "difficulty": 3, "title": "Mots suivis de « ROUGE »", "words": ["TAPI", "FEU", "VIN", "FIL"] }
+      { "difficulty": 3, "title": "Mots suivis de « ROUGE »", "words": ["TAPIS", "FEU", "VIN", "FIL"] }
     ]
   },
   {
@@ -254,7 +254,7 @@
   {
     "id": "g29",
     "groups": [
-      { "difficulty": 0, "title": "Objets de bureau", "words": ["AGRAFEUSE", "RÈGLE", "TROMBONE", "SURlIGNEUR"] },
+      { "difficulty": 0, "title": "Objets de bureau", "words": ["AGRAFEUSE", "RÈGLE", "TROMBONE", "SURLIGNEUR"] },
       { "difficulty": 1, "title": "Sports olympiques d'hiver", "words": ["BIATHLON", "LUGE", "CURLING", "BOBSLEIGH"] },
       { "difficulty": 2, "title": "Personnages de Harry Potter", "words": ["RON", "HERMIONE", "ROGUE", "DOBBY"] },
       { "difficulty": 3, "title": "Aussi des parties du corps", "words": ["BASSIN", "CANON", "PALME", "COUDE"] }

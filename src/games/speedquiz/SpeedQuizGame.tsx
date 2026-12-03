@@ -85,6 +85,11 @@ export function SpeedQuizGame({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const startedAtRef = useRef<number>(Date.now());
   const completedRef = useRef(false);
+  const foundCountRef = useRef(0);
+
+  useEffect(() => {
+    foundCountRef.current = foundIndices.size;
+  }, [foundIndices]);
 
   useEffect(() => {
     setFoundIndices(new Set());
@@ -148,14 +153,14 @@ export function SpeedQuizGame({
       setTimeLeft((t) => {
         if (t <= 1) {
           clearInterval(timer);
-          finalize(foundIndices.size, 0);
+          finalize(foundCountRef.current, 0);
           return 0;
         }
         return t - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [finished, finalize, foundIndices.size]);
+  }, [finished, finalize]);
 
   const handleInputChange = (val: string) => {
     if (finished) return;

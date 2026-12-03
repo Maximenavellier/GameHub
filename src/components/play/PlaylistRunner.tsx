@@ -227,8 +227,46 @@ export function PlaylistRunner() {
         : undefined,
     }));
 
+  const currentGameTheme = currentGame?.config.theme;
+  const roundThemeStyle = useMemo(() => {
+    if (!currentGameTheme) return undefined;
+    const isDark = Boolean(currentGameTheme.forceDark);
+    const hasLightCanvas = !isDark && Boolean(currentGameTheme.customCanvas);
+    return {
+      ...(hasLightCanvas
+        ? {
+            "--ink-primary": "#181A1F",
+            "--ink-secondary": "#595E6B",
+            "--border-soft": "#D8D3C8",
+            "--border-strong": "#181A1F",
+          }
+        : {}),
+      ...(currentGameTheme.customCanvas
+        ? { "--bg-canvas": currentGameTheme.customCanvas }
+        : {}),
+      ...(currentGameTheme.customSurface
+        ? { "--bg-surface": currentGameTheme.customSurface }
+        : {}),
+      ...(currentGameTheme.customSubtle
+        ? { "--bg-subtle": currentGameTheme.customSubtle }
+        : {}),
+    } as React.CSSProperties;
+  }, [currentGameTheme]);
+
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)]">
+    <div
+      className={`flex min-h-dvh flex-col bg-[var(--bg-canvas)] ${
+        (phase === "playing_p1" || phase === "playing_p2") &&
+        currentGameTheme?.forceDark
+          ? "dark"
+          : ""
+      }`}
+      style={
+        phase === "playing_p1" || phase === "playing_p2"
+          ? roundThemeStyle
+          : undefined
+      }
+    >
       {/* Header minimaliste */}
       <header className="sticky top-0 z-20 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/95">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
@@ -370,14 +408,16 @@ export function PlaylistRunner() {
         ) : null}
 
         {phase === "playing_p1" && currentGame?.Component && currentRound ? (
-          <currentGame.Component
-            key={`pl-p1-${currentRound.id}`}
-            seed={currentRound.seed}
-            mode={playMode === "duel" ? "duel" : "practice"}
-            variantId={currentRound.variantId}
-            playerName={playMode === "duel" ? profiles.p1.name : undefined}
-            onComplete={handleCompleteP1}
-          />
+          <div className="w-full">
+            <currentGame.Component
+              key={`pl-p1-${currentRound.id}`}
+              seed={currentRound.seed}
+              mode={playMode === "duel" ? "duel" : "practice"}
+              variantId={currentRound.variantId}
+              playerName={playMode === "duel" ? profiles.p1.name : undefined}
+              onComplete={handleCompleteP1}
+            />
+          </div>
         ) : null}
 
         {phase === "pass_screen" && currentRound ? (
@@ -390,14 +430,16 @@ export function PlaylistRunner() {
         ) : null}
 
         {phase === "playing_p2" && currentGame?.Component && currentRound ? (
-          <currentGame.Component
-            key={`pl-p2-${currentRound.id}`}
-            seed={currentRound.seed}
-            mode="duel"
-            variantId={currentRound.variantId}
-            playerName={profiles.p2.name}
-            onComplete={handleCompleteP2}
-          />
+          <div className="w-full">
+            <currentGame.Component
+              key={`pl-p2-${currentRound.id}`}
+              seed={currentRound.seed}
+              mode="duel"
+              variantId={currentRound.variantId}
+              playerName={profiles.p2.name}
+              onComplete={handleCompleteP2}
+            />
+          </div>
         ) : null}
 
         {phase === "verdict" ? (

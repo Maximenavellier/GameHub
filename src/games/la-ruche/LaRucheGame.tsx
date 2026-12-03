@@ -82,6 +82,13 @@ export function LaRucheGame({
   const startedAtRef = useRef<number>(Date.now());
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const completedRef = useRef(false);
+  const pointsRef = useRef(points);
+  const foundWordsRef = useRef(foundWords);
+
+  useEffect(() => {
+    pointsRef.current = points;
+    foundWordsRef.current = foundWords;
+  }, [points, foundWords]);
 
   useEffect(() => {
     setOuterLetters([...hive.outer]);
@@ -145,14 +152,14 @@ export function LaRucheGame({
       setTimeLeft((t) => {
         if (t <= 1) {
           clearInterval(timer);
-          finalize(points, foundWords);
+          finalize(pointsRef.current, foundWordsRef.current);
           return 0;
         }
         return t - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [mode, finished, finalize, points, foundWords]);
+  }, [mode, finished, finalize]);
 
   const submitWord = useCallback(() => {
     if (finished) return;
@@ -361,11 +368,10 @@ export function LaRucheGame({
               style={{
                 left: "50%",
                 top: "50%",
-                transform: "translate(-50%, -50%)",
                 clipPath:
                   "polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%)",
               }}
-              className="absolute flex h-[64px] w-[70px] cursor-pointer items-center justify-center bg-[#F4B925] font-display text-2xl font-bold text-[#181A1F] shadow-sm"
+              className="absolute -ml-[35px] -mt-[32px] flex h-[64px] w-[70px] cursor-pointer items-center justify-center bg-[#F4B925] font-display text-2xl font-bold text-[#181A1F] shadow-sm"
             >
               {hive.center}
             </motion.button>
@@ -387,11 +393,10 @@ export function LaRucheGame({
                   style={{
                     left: `calc(50% + ${off.x}px)`,
                     top: `calc(50% + ${off.y}px)`,
-                    transform: "translate(-50%, -50%)",
                     clipPath:
                       "polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%)",
                   }}
-                  className="absolute flex h-[64px] w-[70px] cursor-pointer items-center justify-center bg-[#EAE2CE] font-display text-2xl font-bold text-[#181A1F] hover:bg-[#E1D7BE]"
+                  className="absolute -ml-[35px] -mt-[32px] flex h-[64px] w-[70px] cursor-pointer items-center justify-center bg-[#EAE2CE] font-display text-2xl font-bold text-[#181A1F] hover:bg-[#E1D7BE]"
                 >
                   {letter}
                 </motion.button>

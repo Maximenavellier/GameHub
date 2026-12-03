@@ -134,7 +134,13 @@ export function GameCard({
         <div>
           <div className="flex items-start justify-between gap-2">
             <span
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[var(--border-strong)] text-white"
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[var(--border-strong)] ${
+                ["#FACC15", "#E5A93C", "#F4B925"].includes(
+                  config.theme.accentLight.toUpperCase()
+                )
+                  ? "text-[#181A1F]"
+                  : "text-white"
+              }`}
               style={{ backgroundColor: config.theme.accentLight }}
             >
               <GameIcon icon={config.icon} size={19} />

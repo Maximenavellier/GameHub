@@ -248,6 +248,15 @@ export function PlayShell({ game }: PlayShellProps) {
           : "font-display";
 
   const isForcedDark = Boolean(config.theme.forceDark);
+  const hasFixedLightCanvas = !isForcedDark && Boolean(config.theme.customCanvas);
+  const activeAccent =
+    theme === "dark" || isForcedDark
+      ? config.theme.accentDark
+      : config.theme.accentLight;
+  const isLightAccent = ["#FACC15", "#E5A93C", "#F4B925"].includes(
+    activeAccent.toUpperCase()
+  );
+  const activeModeTextClass = isLightAccent ? "text-[#181A1F]" : "text-white";
 
   const challengerProfile: PlayerProfile | undefined = activeChallenge
     ? {
@@ -269,14 +278,19 @@ export function PlayShell({ game }: PlayShellProps) {
       }`}
       style={
         {
-          "--accent-primary":
-            theme === "dark" || isForcedDark
-              ? config.theme.accentDark
-              : config.theme.accentLight,
+          "--accent-primary": activeAccent,
           "--accent-primary-shadow":
             theme === "dark" || isForcedDark
               ? config.theme.accentShadowDark
               : config.theme.accentShadowLight,
+          ...(hasFixedLightCanvas
+            ? {
+                "--ink-primary": "#181A1F",
+                "--ink-secondary": "#595E6B",
+                "--border-soft": "#D8D3C8",
+                "--border-strong": "#181A1F",
+              }
+            : {}),
           ...(config.theme.customCanvas
             ? { "--bg-canvas": config.theme.customCanvas }
             : {}),
@@ -320,7 +334,7 @@ export function PlayShell({ game }: PlayShellProps) {
               onClick={() => switchMode("daily")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                 mode === "daily" && !activeChallenge
-                  ? "bg-[var(--accent-primary)] text-white"
+                  ? `bg-[var(--accent-primary)] ${activeModeTextClass}`
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
@@ -332,7 +346,7 @@ export function PlayShell({ game }: PlayShellProps) {
               onClick={() => switchMode("practice")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                 mode === "practice" && !activeChallenge
-                  ? "bg-[var(--accent-primary)] text-white"
+                  ? `bg-[var(--accent-primary)] ${activeModeTextClass}`
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
@@ -344,7 +358,7 @@ export function PlayShell({ game }: PlayShellProps) {
               onClick={() => switchMode("duel")}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                 mode === "duel"
-                  ? "bg-[var(--accent-primary)] text-white"
+                  ? `bg-[var(--accent-primary)] ${activeModeTextClass}`
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
@@ -353,18 +367,22 @@ export function PlayShell({ game }: PlayShellProps) {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark"
-                ? "Passer en mode clair"
-                : "Passer en mode sombre"
-            }
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-          >
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+          {!isForcedDark && !hasFixedLightCanvas ? (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark"
+                  ? "Passer en mode clair"
+                  : "Passer en mode sombre"
+              }
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          ) : (
+            <div className="w-9 shrink-0" />
+          )}
         </div>
       </header>
 
