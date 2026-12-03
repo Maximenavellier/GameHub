@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Flag } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick, seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import {
   bearingDegrees,
   bearingToCardinalFr,
@@ -45,6 +47,7 @@ export function FlagleGame({
   const [guesses, setGuesses] = useState<FlagleGuess[]>([]);
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
 
@@ -52,6 +55,7 @@ export function FlagleGame({
     setGuesses([]);
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
   }, [target, seed]);
 
@@ -88,33 +92,39 @@ export function FlagleGame({
       const scoreByTry = [1000, 880, 760, 640, 520, 420];
       const score = isMatch ? (scoreByTry[nextGuesses.length - 1] ?? 420) : 0;
 
-      setTimeout(() => {
-        onComplete({
-          gameId: FLAGLE_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore: score,
-          won: isMatch,
-          durationMs,
-          primaryMetric: isMatch
-            ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
-            : "Échec",
-          tieBreaker: isMatch ? nextGuesses.length : MAX_ATTEMPTS + 1,
-          sharePattern: nextGuesses
-            .map((g) => (g.isMatch ? "🟩" : "🟥"))
-            .join(""),
-          answerRevealed: target.name,
-          rounds: [
-            {
-              label: "Duel de Drapeaux",
-              score,
-              won: isMatch,
-              metric: isMatch ? `${nextGuesses.length}/6` : "X/6",
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 1500);
+      if (isMatch) {
+        sfx.playStamp();
+      } else {
+        sfx.playError();
+      }
+
+      setPendingResult({
+        gameId: FLAGLE_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore: score,
+        won: isMatch,
+        durationMs,
+        primaryMetric: isMatch
+          ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
+          : "Échec",
+        tieBreaker: isMatch ? nextGuesses.length : MAX_ATTEMPTS + 1,
+        sharePattern: nextGuesses
+          .map((g) => (g.isMatch ? "🟩" : "🟥"))
+          .join(""),
+        answerRevealed: target.name,
+        rounds: [
+          {
+            label: "Duel de Drapeaux",
+            score,
+            won: isMatch,
+            metric: isMatch ? `${nextGuesses.length}/6` : "X/6",
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
+    } else {
+      sfx.playFlip();
     }
   };
 
@@ -196,6 +206,20 @@ export function FlagleGame({
       </div>
 
       {/* Autocomplétion pays */}
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`Drapeau : ${target.name}`}
+          subtext={
+            pendingResult.won
+              ? `Trouvé en ${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`
+              : "Toutes les tuiles ont été révélées."
+          }
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
+
       <CountryAutocomplete
         countries={allCountries}
         excludeIsos={guessedIsos}

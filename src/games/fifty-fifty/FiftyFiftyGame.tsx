@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Scissors } from "lucide-react";
+import { Scissors } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { FIFTY_FIFTY_CONFIG } from "./config";
 import {
   clipPolygonByLine,
@@ -205,6 +207,7 @@ export function FiftyFiftyGame({
     const normal = { x: -dy / len, y: dx / len };
 
     setCutResult({ polyA, polyB, pctA, pctB, normal, score: roundScore });
+    sfx.playSlice();
     setRoundDetails((prev) => [
       ...prev,
       {
@@ -306,41 +309,26 @@ export function FiftyFiftyGame({
       </div>
 
       {/* Pied de manche */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-[#141414] bg-[#F3F3F1] p-4 sm:flex-row sm:items-center">
-        {!cutResult ? (
+      {!cutResult ? (
+        <div className="rounded-2xl border-2 border-[#141414] bg-[#F3F3F1] p-4">
           <p className="text-xs font-medium text-[#3F3F46]">
             {hintMsg ??
               "Glissez d'un bout à l'autre de la forme pour tracer votre unique trait de coupe."}
           </p>
-        ) : (
-          <>
-            <div>
-              <p className="font-mono text-lg font-bold text-[#141414]">
-                {cutResult.pctA.toFixed(1)}% / {cutResult.pctB.toFixed(1)}%{" "}
-                <span className="text-sm text-[#E03C31]">
-                  (+{cutResult.score} pts)
-                </span>
-              </p>
-              <p className="text-xs text-[#595E6B]">
-                Écart au 50/50 : {Math.abs(50 - cutResult.pctA).toFixed(1)} %
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleNextOrFinish}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#141414] bg-[#E03C31] px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#8F1D16] active:translate-y-[2px]"
-            >
-              <span>
-                {roundIdx + 1 < TOTAL_ROUNDS
-                  ? "Forme suivante"
-                  : "Voir le bilan"}
-              </span>
-              <ArrowRight size={15} />
-            </button>
-          </>
-        )}
-      </div>
+        </div>
+      ) : (
+        <GameContinueBar
+          label={
+            roundIdx + 1 < TOTAL_ROUNDS
+              ? "Manche suivante"
+              : "Voir le score final"
+          }
+          summary={`${cutResult.pctA.toFixed(1)}% / ${cutResult.pctB.toFixed(1)}% (+${cutResult.score} pts)`}
+          subtext={`Écart au 50/50 : ${Math.abs(50 - cutResult.pctA).toFixed(1)} %`}
+          tone="light"
+          onContinue={handleNextOrFinish}
+        />
+      )}
     </div>
   );
 }

@@ -10,6 +10,8 @@ import {
   Moon,
   Sun,
   Swords,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import type { GameMode, GameModule, GameResult, PlayerProfile } from "@/types/game";
 import {
@@ -41,6 +43,8 @@ export function PlayShell({ game }: PlayShellProps) {
 
   const theme = useGameHubStore((s) => s.theme);
   const toggleTheme = useGameHubStore((s) => s.toggleTheme);
+  const soundEnabled = useGameHubStore((s) => s.soundEnabled);
+  const toggleSound = useGameHubStore((s) => s.toggleSound);
   const profiles = useGameHubStore((s) => s.profiles);
   const recordDailyCompletion = useGameHubStore((s) => s.recordDailyCompletion);
   const recordDuel = useGameHubStore((s) => s.recordDuel);
@@ -367,22 +371,36 @@ export function PlayShell({ game }: PlayShellProps) {
             </button>
           </div>
 
-          {!isForcedDark && !hasFixedLightCanvas ? (
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={toggleSound}
               aria-label={
-                theme === "dark"
-                  ? "Passer en mode clair"
-                  : "Passer en mode sombre"
+                soundEnabled
+                  ? "Couper les effets sonores"
+                  : "Activer les effets sonores"
               }
+              title={soundEnabled ? "Sons activés" : "Sons coupés"}
               className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
             >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
             </button>
-          ) : (
-            <div className="w-9 shrink-0" />
-          )}
+
+            {!isForcedDark && !hasFixedLightCanvas ? (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === "dark"
+                    ? "Passer en mode clair"
+                    : "Passer en mode sombre"
+                }
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              >
+                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 

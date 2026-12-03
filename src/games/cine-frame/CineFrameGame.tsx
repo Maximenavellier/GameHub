@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Film, Lock, SkipForward, XCircle } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import type { CinemaMovie } from "@/games/cinema-shared/types";
 import {
   enrichMovieWithTmdbMedia,
@@ -123,6 +125,7 @@ export function CineFrameGame({
   const [guesses, setGuesses] = useState<Array<{ title: string; skipped?: boolean }>>([]);
   const [guessedIds, setGuessedIds] = useState<Set<string>>(new Set());
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
   const [showClap, setShowClap] = useState(false);
 
   const startedAtRef = useRef<number>(Date.now());
@@ -135,6 +138,7 @@ export function CineFrameGame({
     setGuesses([]);
     setGuessedIds(new Set());
     setFinished(false);
+    setPendingResult(null);
     setShowClap(false);
     startedAtRef.current = Date.now();
 
@@ -168,37 +172,38 @@ export function CineFrameGame({
       )
       .join("");
 
-    const emit = () =>
-      onComplete({
-        gameId: CINE_FRAME_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won: isWin,
-        durationMs,
-        primaryMetric: isWin ? `${totalAttempts}/${TOTAL_FRAMES} plans` : "Échec",
-        tieBreaker: isWin ? totalAttempts : TOTAL_FRAMES + 1,
-        sharePattern,
-        answerRevealed: `${movie.title} (${movie.year})`,
-        rounds: [
-          {
-            label: "CinéFrame",
-            score,
-            won: isWin,
-            metric: isWin ? `${totalAttempts}/${TOTAL_FRAMES}` : "X/6",
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
+    const res: GameResult = {
+      gameId: CINE_FRAME_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won: isWin,
+      durationMs,
+      primaryMetric: isWin ? `${totalAttempts}/${TOTAL_FRAMES} plans` : "Échec",
+      tieBreaker: isWin ? totalAttempts : TOTAL_FRAMES + 1,
+      sharePattern,
+      answerRevealed: `${movie.title} (${movie.year})`,
+      rounds: [
+        {
+          label: "CinéFrame",
+          score,
+          won: isWin,
+          metric: isWin ? `${totalAttempts}/${TOTAL_FRAMES}` : "X/6",
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    };
 
     if (isWin) {
+      sfx.playClap();
       setShowClap(true);
       setTimeout(() => {
         setShowClap(false);
-        emit();
-      }, 1500);
+        setPendingResult(res);
+      }, 1300);
     } else {
-      setTimeout(emit, 900);
+      sfx.playError();
+      setPendingResult(res);
     }
   };
 
@@ -207,6 +212,7 @@ export function CineFrameGame({
       finishRound(false, nextGuesses.length, nextGuesses);
       return;
     }
+    sfx.playFlip();
     const nextUnlocked = Math.min(TOTAL_FRAMES, nextGuesses.length + 1);
     setUnlockedCount(nextUnlocked);
     setSlideDir(1);
@@ -235,6 +241,7 @@ export function CineFrameGame({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E0B04B]/60 to-transparent" />
       <VictoryClap visible={showClap} title={movie.title} />
 
       {/* En-tête tickets */}
@@ -354,6 +361,20 @@ export function CineFrameGame({
             </div>
           ))}
         </div>
+      ) : null}
+
+      {pendingResult ? (
+        <GameContinueBar
+          tone="dark"
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Bravo ! ${movie.title} (${movie.year})`
+              : `Le film était : ${movie.title} (${movie.year})`
+          }
+          subtext={`Réalisé par ${movie.director} • Parcourez les 6 plans ci-dessus`}
+          onContinue={() => onComplete(pendingResult)}
+        />
       ) : null}
     </div>
   );

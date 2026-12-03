@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Shuffle, X } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick, seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import gridsData from "./grids.json";
 import { CONNEXIONS_CONFIG } from "./config";
 
@@ -62,6 +64,7 @@ export function ConnexionsGame({
   const [shaking, setShaking] = useState(false);
   const [historyPattern, setHistoryPattern] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,6 +80,7 @@ export function ConnexionsGame({
     setShaking(false);
     setHistoryPattern([]);
     setFinished(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
   }, [initialWords]);
 
@@ -112,31 +116,35 @@ export function ConnexionsGame({
       ? Math.max(450, 1000 - finalMistakes * 135)
       : Math.round((solvedGroups.length / 4) * 300);
 
-    setTimeout(() => {
-      onComplete({
-        gameId: CONNEXIONS_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won,
-        durationMs,
-        primaryMetric: won
-          ? `${finalMistakes} erreur${finalMistakes > 1 ? "s" : ""}`
-          : `${solvedGroups.length}/4 groupes`,
-        tieBreaker: won ? finalMistakes : 99,
-        sharePattern: patternLines.join("\n"),
-        answerRevealed: grid.groups.map((g) => g.title).join(" • "),
-        rounds: [
-          {
-            label: "Connexions",
-            score,
-            won,
-            metric: won ? `${finalMistakes} err.` : `${solvedGroups.length}/4`,
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
-    }, 1100);
+    if (won) {
+      sfx.playSuccess();
+    } else {
+      sfx.playError();
+    }
+
+    setPendingResult({
+      gameId: CONNEXIONS_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won,
+      durationMs,
+      primaryMetric: won
+        ? `${finalMistakes} erreur${finalMistakes > 1 ? "s" : ""}`
+        : `${solvedGroups.length}/4 groupes`,
+      tieBreaker: won ? finalMistakes : 99,
+      sharePattern: patternLines.join("\n"),
+      answerRevealed: grid.groups.map((g) => g.title).join(" • "),
+      rounds: [
+        {
+          label: "Connexions",
+          score,
+          won,
+          metric: won ? `${finalMistakes} err.` : `${solvedGroups.length}/4`,
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    });
   };
 
   const handleSubmit = () => {
@@ -162,6 +170,7 @@ export function ConnexionsGame({
       );
 
       if (matchedGroup) {
+        sfx.playPop();
         const nextSolved = [...solvedGroups, matchedGroup];
         const nextRemaining = remainingWords.filter(
           (w) => !matchedGroup.words.includes(w)
@@ -174,6 +183,7 @@ export function ConnexionsGame({
           finalize(true, mistakes, nextHistory);
         }
       } else {
+        sfx.playError();
         // Vérifie si "Presque ! 3/4"
         const isOneAway = grid.groups.some(
           (g) => g.words.filter((w) => selected.includes(w)).length === 3
@@ -355,6 +365,19 @@ export function ConnexionsGame({
             <span>Valider</span>
           </button>
         </div>
+      ) : null}
+
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Grille résolue (${pendingResult.primaryMetric}) — ${pendingResult.normalizedScore}/1000`
+              : `Catégories révélées (${pendingResult.primaryMetric})`
+          }
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
       ) : null}
     </div>
   );

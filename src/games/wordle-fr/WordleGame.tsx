@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CornerDownLeft, Delete, HelpCircle, Lightbulb } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { WORDLE_FR_CONFIG } from "./config";
 import {
   isValidGuess,
@@ -49,6 +51,7 @@ export function WordleGame({
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [revealingRow, setRevealingRow] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showRules, setShowRules] = useState(false);
 
@@ -64,6 +67,7 @@ export function WordleGame({
     setShakeRow(null);
     setRevealingRow(null);
     setFinished(false);
+    setPendingResult(null);
     setShowHint(false);
     startedAtRef.current = Date.now();
   }, [seed, themeId]);
@@ -88,17 +92,20 @@ export function WordleGame({
     if (finished || revealingRow !== null) return;
 
     if (currentInput.length < wordLength) {
+      sfx.playError();
       triggerShake(guesses.length);
       showToast(`Il faut ${wordLength} lettres`);
       return;
     }
 
     if (!isValidGuess(currentInput, themeId, targetWord)) {
+      sfx.playError();
       triggerShake(guesses.length);
       showToast("Mot absent du dictionnaire");
       return;
     }
 
+    sfx.playFlip();
     const rowIdx = guesses.length;
     const rowEval = evaluateGuess(currentInput, targetWord);
     const nextGuesses = [...guesses, currentInput];
@@ -118,6 +125,9 @@ export function WordleGame({
     setTimeout(() => {
       setRevealingRow(null);
       if (won || lost) {
+        if (won) sfx.playSuccess();
+        else sfx.playError();
+
         setFinished(true);
         const durationMs = Date.now() - startedAtRef.current;
         const normalizedScore = computeWordleScore(
@@ -131,7 +141,7 @@ export function WordleGame({
           WORDLE_FR_CONFIG.variants?.find((v) => v.id === themeId)?.label ??
           "Classique";
 
-        onComplete({
+        setPendingResult({
           gameId: WORDLE_FR_CONFIG.id,
           variantId: themeId,
           mode,
@@ -167,7 +177,6 @@ export function WordleGame({
     targetEntry.display,
     mode,
     seed,
-    onComplete,
     showToast,
     triggerShake,
   ]);
@@ -188,9 +197,13 @@ export function WordleGame({
 
       const normalized = normalizeFrenchWord(key);
       if (normalized.length === 1) {
-        setCurrentInput((prev) =>
-          prev.length < wordLength ? prev + normalized : prev
-        );
+        setCurrentInput((prev) => {
+          if (prev.length < wordLength) {
+            sfx.playPop();
+            return prev + normalized;
+          }
+          return prev;
+        });
       }
     },
     [finished, revealingRow, submitGuess, wordLength]
@@ -432,52 +445,65 @@ export function WordleGame({
         })}
       </div>
 
-      {/* Clavier virtuel AZERTY tactile */}
-      <div
-        className="mt-2 flex w-full max-w-lg flex-col gap-1.5 select-none"
-        role="group"
-        aria-label="Clavier virtuel AZERTY"
-      >
-        {AZERTY_ROWS.map((row, rIdx) => (
-          <div key={rIdx} className="flex w-full justify-center gap-1 sm:gap-1.5">
-            {row.map((key) => {
-              const isAction = key === "ENTER" || key === "BACKSPACE";
-              const st = isAction ? undefined : keyboardStates[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleKey(key)}
-                  disabled={finished}
-                  aria-label={
-                    key === "ENTER"
-                      ? "Valider le mot"
-                      : key === "BACKSPACE"
-                        ? "Effacer une lettre"
-                        : key
-                  }
-                  className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border-2 font-mono text-sm font-bold transition-transform active:translate-y-[1px] disabled:opacity-50 sm:h-13 ${
-                    isAction
-                      ? "flex-[1.55] bg-[var(--bg-subtle)] text-[var(--ink-primary)] border-[var(--border-strong)] shadow-[0_2px_0_0_var(--border-strong)] hover:brightness-95"
-                      : `flex-1 ${keyStyleForState(st)}`
-                  }`}
-                >
-                  {key === "ENTER" ? (
-                    <span className="inline-flex items-center gap-1 text-xs">
-                      <CornerDownLeft size={15} />
-                      <span className="hidden sm:inline">OK</span>
-                    </span>
-                  ) : key === "BACKSPACE" ? (
-                    <Delete size={17} />
-                  ) : (
-                    key
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      {/* Clavier virtuel AZERTY tactile ou barre de fin persistante */}
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Bravo ! Mot trouvé en ${guesses.length}/${MAX_ATTEMPTS}`
+              : `Dommage ! Le mot était : ${targetEntry.display}`
+          }
+          subtext={`Score : ${pendingResult.normalizedScore}/1000`}
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : (
+        <div
+          className="mt-2 flex w-full max-w-lg flex-col gap-1.5 select-none"
+          role="group"
+          aria-label="Clavier virtuel AZERTY"
+        >
+          {AZERTY_ROWS.map((row, rIdx) => (
+            <div key={rIdx} className="flex w-full justify-center gap-1 sm:gap-1.5">
+              {row.map((key) => {
+                const isAction = key === "ENTER" || key === "BACKSPACE";
+                const st = isAction ? undefined : keyboardStates[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleKey(key)}
+                    disabled={finished}
+                    aria-label={
+                      key === "ENTER"
+                        ? "Valider le mot"
+                        : key === "BACKSPACE"
+                          ? "Effacer une lettre"
+                          : key
+                    }
+                    className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border-2 font-mono text-sm font-bold transition-transform active:translate-y-[1px] disabled:opacity-50 sm:h-13 ${
+                      isAction
+                        ? "flex-[1.55] bg-[var(--bg-subtle)] text-[var(--ink-primary)] border-[var(--border-strong)] shadow-[0_2px_0_0_var(--border-strong)] hover:brightness-95"
+                        : `flex-1 ${keyStyleForState(st)}`
+                    }`}
+                  >
+                    {key === "ENTER" ? (
+                      <span className="inline-flex items-center gap-1 text-xs">
+                        <CornerDownLeft size={15} />
+                        <span className="hidden sm:inline">OK</span>
+                      </span>
+                    ) : key === "BACKSPACE" ? (
+                      <Delete size={17} />
+                    ) : (
+                      key
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

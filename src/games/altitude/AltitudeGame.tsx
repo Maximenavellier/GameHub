@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Clock, Gauge, Plane, Send } from "lucide-react";
+import { Clock, Gauge, Plane, Send } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import questionsData from "./questions.json";
 import { ALTITUDE_CONFIG } from "./config";
 
@@ -128,6 +130,13 @@ export function AltitudeGame({
         guess: parsed,
         ...evalRes,
       });
+      if (evalRes.verdict === "perfect" || evalRes.verdict === "good") {
+        sfx.playBoost();
+      } else if (evalRes.verdict === "ok") {
+        sfx.playPop();
+      } else {
+        sfx.playError();
+      }
       setRoundDetails((prev) => [
         ...prev,
         {
@@ -263,17 +272,30 @@ export function AltitudeGame({
             "linear-gradient(180deg, #070C18 0%, #0E1B36 55%, #1A2F54 88%, #101726 100%)",
         }}
       >
-        {/* Étoiles stratosphériques */}
+        {/* Étoiles stratosphériques scintillantes */}
         <div className="pointer-events-none absolute inset-0">
           {[
-            [12, 14], [24, 22], [38, 10], [54, 18], [72, 12], [86, 24], [65, 30], [18, 34],
+            [12, 14], [24, 22], [38, 10], [54, 18], [72, 12], [86, 24], [65, 30], [18, 34], [46, 26], [80, 38],
           ].map(([lx, ty], i) => (
-            <span
+            <motion.span
               key={i}
-              className="absolute h-1 w-1 rounded-full bg-white/75"
-              style={{ left: `${lx}%`, top: `${ty}%`, opacity: 0.35 + altRatio * 0.65 }}
+              animate={{ opacity: [0.25 + altRatio * 0.35, 0.9, 0.25 + altRatio * 0.35] }}
+              transition={{ repeat: Infinity, duration: 2.1 + (i % 4) * 0.5, ease: "easeInOut" }}
+              className="absolute h-1 w-1 rounded-full bg-white/80"
+              style={{ left: `${lx}%`, top: `${ty}%` }}
             />
           ))}
+        </div>
+
+        {/* Horizon artificiel cockpit (assiette de vol) */}
+        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-lg border border-[#2E4268] bg-[#0B1222]/85 px-2.5 py-1 font-mono text-[10px]">
+          <span
+            className="inline-block h-0.5 w-5 bg-[#FF8A2B] transition-transform duration-300"
+            style={{ transform: `rotate(${planePitch}deg)` }}
+          />
+          <span className="text-[#8AA0C8]">
+            {isStalling ? "DÉCROCHAGE" : isSoaring ? "PLEINE POUSSÉE" : "VOL STABLE"}
+          </span>
         </div>
 
         {/* Repères d'altitude sur la droite */}
@@ -403,45 +425,22 @@ export function AltitudeGame({
               </button>
             </form>
           ) : lastFeedback ? (
-            <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-[#2E4268] bg-[#0C1426] p-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-xs text-[#8AA0C8]">
-                  Réponse exacte :{" "}
-                  <strong className="font-mono text-base text-white">
-                    {formatNumberFr(currentQ.answer)} {currentQ.unit}
-                  </strong>
-                </p>
-                <p className="mt-1 font-mono text-xs text-[#B6C4DE]">
-                  Votre réponse :{" "}
-                  {lastFeedback.guess === null
-                    ? "Temps écoulé"
-                    : `${formatNumberFr(lastFeedback.guess)} ${currentQ.unit}`}{" "}
-                  •{" "}
-                  <span
-                    className={
-                      lastFeedback.deltaFt >= 0
-                        ? "font-bold text-[#4ADE80]"
-                        : "font-bold text-[#F87171]"
-                    }
-                  >
-                    {lastFeedback.deltaFt >= 0 ? "+" : ""}
-                    {formatNumberFr(lastFeedback.deltaFt)} ft
-                  </span>
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#FF8A2B] bg-[#FF8A2B] px-4 py-2.5 font-display text-sm font-bold text-[#0A101E] shadow-[0_3px_0_0_#A84A06] active:translate-y-[2px]"
-              >
-                <span>
-                  {roundIdx + 1 < TOTAL_ROUNDS
+            <div className="mt-4">
+              <GameContinueBar
+                label={
+                  roundIdx + 1 < TOTAL_ROUNDS
                     ? "Manche suivante"
-                    : "Atterrissage"}
-                </span>
-                <ArrowRight size={15} />
-              </button>
+                    : "Voir le score final"
+                }
+                summary={`Réponse exacte : ${formatNumberFr(currentQ.answer)} ${currentQ.unit}`}
+                subtext={`Votre réponse : ${
+                  lastFeedback.guess === null
+                    ? "Temps écoulé"
+                    : `${formatNumberFr(lastFeedback.guess)} ${currentQ.unit}`
+                } (${lastFeedback.deltaFt >= 0 ? "+" : ""}${formatNumberFr(lastFeedback.deltaFt)} ft)`}
+                tone="dark"
+                onContinue={handleNext}
+              />
             </div>
           ) : null}
         </div>

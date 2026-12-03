@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { geoMercator, geoPath } from "d3-geo";
 import { Compass, RotateCw } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { createPRNG, seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import {
   bearingDegrees,
   bearingToCardinalFr,
@@ -49,6 +51,7 @@ export function SilhouetteGame({
   const [guesses, setGuesses] = useState<SilhouetteGuess[]>([]);
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
 
@@ -56,6 +59,7 @@ export function SilhouetteGame({
     setGuesses([]);
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
   }, [target, seed]);
 
@@ -102,35 +106,41 @@ export function SilhouetteGame({
         ? (scoreByTry[nextGuesses.length - 1] ?? 420)
         : Math.round((bestProx / 100) * 280);
 
-      setTimeout(() => {
-        onComplete({
-          gameId: SILHOUETTE_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore: score,
-          won: isMatch,
-          durationMs,
-          primaryMetric: isMatch
-            ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
-            : `Proche à ${Math.min(...nextGuesses.map((g) => g.km))} km`,
-          tieBreaker: isMatch ? nextGuesses.length : MAX_ATTEMPTS + 1,
-          sharePattern: nextGuesses
-            .map((g) =>
-              g.isMatch ? "🟩" : g.proximity >= 75 ? "🟧" : "⬜"
-            )
-            .join(""),
-          answerRevealed: target.name,
-          rounds: [
-            {
-              label: "Silhouette",
-              score,
-              won: isMatch,
-              metric: isMatch ? `${nextGuesses.length}/6` : "X/6",
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 1500);
+      if (isMatch) {
+        sfx.playStamp();
+      } else {
+        sfx.playError();
+      }
+
+      setPendingResult({
+        gameId: SILHOUETTE_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore: score,
+        won: isMatch,
+        durationMs,
+        primaryMetric: isMatch
+          ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
+          : `Proche à ${Math.min(...nextGuesses.map((g) => g.km))} km`,
+        tieBreaker: isMatch ? nextGuesses.length : MAX_ATTEMPTS + 1,
+        sharePattern: nextGuesses
+          .map((g) =>
+            g.isMatch ? "🟩" : g.proximity >= 75 ? "🟧" : "⬜"
+          )
+          .join(""),
+        answerRevealed: target.name,
+        rounds: [
+          {
+            label: "Silhouette",
+            score,
+            won: isMatch,
+            metric: isMatch ? `${nextGuesses.length}/6` : "X/6",
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
+    } else {
+      sfx.playPop();
     }
   };
 
@@ -160,7 +170,7 @@ export function SilhouetteGame({
           }`}
         >
           <RotateCw size={13} />
-          <span>Rotation {rotateMode ? "ON" : "OFF"}</span>
+          <span>{rotateMode ? "Rotation : Activée" : "Rotation : Désactivée"}</span>
         </button>
       </div>
 
@@ -233,6 +243,20 @@ export function SilhouetteGame({
       </div>
 
       {/* Autocomplétion pays */}
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`Pays mystère : ${target.name}`}
+          subtext={
+            pendingResult.won
+              ? `Identifié en ${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`
+              : `Dommage — ${pendingResult.primaryMetric}`
+          }
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
+
       <CountryAutocomplete
         countries={allCountries}
         excludeIsos={guessedIsos}

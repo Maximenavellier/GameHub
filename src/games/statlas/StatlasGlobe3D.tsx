@@ -140,6 +140,7 @@ interface StatlasGlobe3DProps {
   values: Record<string, number>;
   datasetKey: string;
   celebrate: boolean;
+  autoRotate: boolean;
   onHoverCountry: (info: { name: string; value: number } | null) => void;
 }
 
@@ -147,15 +148,22 @@ export function StatlasGlobe3D({
   values,
   datasetKey,
   celebrate,
+  autoRotate,
   onHoverCountry,
 }: StatlasGlobe3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const celebrateRef = useRef(celebrate);
+  const autoRotateRef = useRef(autoRotate);
+  const isPointerOverRef = useRef(false);
   const onHoverRef = useRef(onHoverCountry);
 
   useEffect(() => {
     celebrateRef.current = celebrate;
   }, [celebrate]);
+
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
 
   useEffect(() => {
     onHoverRef.current = onHoverCountry;
@@ -305,7 +313,12 @@ export function StatlasGlobe3D({
       }
     };
 
+    const handlePointerEnter = () => {
+      isPointerOverRef.current = true;
+    };
+
     const handlePointerLeave = () => {
+      isPointerOverRef.current = false;
       if (hoveredIdx >= 0 && records[hoveredIdx]) {
         records[hoveredIdx].material.emissive.setHex(0x000000);
       }
@@ -313,6 +326,7 @@ export function StatlasGlobe3D({
       onHoverRef.current(null);
     };
 
+    renderer.domElement.addEventListener("pointerenter", handlePointerEnter);
     renderer.domElement.addEventListener("pointermove", handlePointerMove);
     renderer.domElement.addEventListener("pointerleave", handlePointerLeave);
 
@@ -364,8 +378,8 @@ export function StatlasGlobe3D({
         rimLight.color.setHex(0xfacc15);
         rimLight.intensity = 2.6 + Math.sin(now * 0.015) * 0.8;
         ambientLight.intensity = 1.35;
-      } else {
-        globeGroup.rotation.y += 0.0022;
+      } else if (autoRotateRef.current && !isPointerOverRef.current) {
+        globeGroup.rotation.y += 0.0025;
       }
 
       controls.update();
@@ -377,6 +391,7 @@ export function StatlasGlobe3D({
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("pointerenter", handlePointerEnter);
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
       renderer.domElement.removeEventListener("pointerleave", handlePointerLeave);
       controls.dispose();

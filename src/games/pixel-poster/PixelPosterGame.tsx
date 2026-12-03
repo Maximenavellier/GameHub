@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Eye, SkipForward, XCircle } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import type { CinemaMovie } from "@/games/cinema-shared/types";
 import {
   enrichMovieWithTmdbMedia,
@@ -82,6 +84,7 @@ export function PixelPosterGame({
   const [guessedIds, setGuessedIds] = useState<Set<string>>(new Set());
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
   const [showClap, setShowClap] = useState(false);
   const [sourceVersion, setSourceVersion] = useState(0);
 
@@ -97,6 +100,7 @@ export function PixelPosterGame({
     setGuessedIds(new Set());
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     setShowClap(false);
     currentBlockRef.current = PIXEL_STEPS[0];
     startedAtRef.current = Date.now();
@@ -218,37 +222,38 @@ export function PixelPosterGame({
       )
       .join("");
 
-    const emit = () =>
-      onComplete({
-        gameId: PIXEL_POSTER_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won: isWin,
-        durationMs,
-        primaryMetric: isWin ? `${totalAttempts}/${MAX_ATTEMPTS} essais` : "Échec",
-        tieBreaker: isWin ? totalAttempts : MAX_ATTEMPTS + 1,
-        sharePattern,
-        answerRevealed: `${movie.title} (${movie.year})`,
-        rounds: [
-          {
-            label: "PixelPoster",
-            score,
-            won: isWin,
-            metric: isWin ? `${totalAttempts}/${MAX_ATTEMPTS}` : "X/6",
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
+    const res: GameResult = {
+      gameId: PIXEL_POSTER_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won: isWin,
+      durationMs,
+      primaryMetric: isWin ? `${totalAttempts}/${MAX_ATTEMPTS} essais` : "Échec",
+      tieBreaker: isWin ? totalAttempts : MAX_ATTEMPTS + 1,
+      sharePattern,
+      answerRevealed: `${movie.title} (${movie.year})`,
+      rounds: [
+        {
+          label: "PixelPoster",
+          score,
+          won: isWin,
+          metric: isWin ? `${totalAttempts}/${MAX_ATTEMPTS}` : "X/6",
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    };
 
     if (isWin) {
+      sfx.playClap();
       setShowClap(true);
       setTimeout(() => {
         setShowClap(false);
-        emit();
-      }, 1500);
+        setPendingResult(res);
+      }, 1300);
     } else {
-      setTimeout(emit, 900);
+      sfx.playError();
+      setPendingResult(res);
     }
   };
 
@@ -273,6 +278,8 @@ export function PixelPosterGame({
       finishRound(true, nextGuesses.length, nextGuesses);
     } else if (nextGuesses.length >= MAX_ATTEMPTS) {
       finishRound(false, nextGuesses.length, nextGuesses);
+    } else {
+      sfx.playPop();
     }
   };
 
@@ -282,6 +289,8 @@ export function PixelPosterGame({
     setGuesses(nextGuesses);
     if (nextGuesses.length >= MAX_ATTEMPTS) {
       finishRound(false, nextGuesses.length, nextGuesses);
+    } else {
+      sfx.playFlip();
     }
   };
 
@@ -289,6 +298,7 @@ export function PixelPosterGame({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E0B04B]/60 to-transparent" />
       <VictoryClap visible={showClap} title={movie.title} />
 
       {/* En-tête tickets */}
@@ -437,6 +447,20 @@ export function PixelPosterGame({
           ) : null}
         </div>
       </div>
+
+      {pendingResult ? (
+        <GameContinueBar
+          tone="dark"
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Bravo ! ${movie.title} (${movie.year})`
+              : `L'affiche était : ${movie.title} (${movie.year})`
+          }
+          subtext={`Réalisé par ${movie.director} • ${movie.genres.join(", ")}`}
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
     </div>
   );
 }

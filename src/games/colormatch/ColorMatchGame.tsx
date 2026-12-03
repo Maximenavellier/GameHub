@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Palette } from "lucide-react";
+import { Check, Palette } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { createPRNG } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { COLORMATCH_CONFIG } from "./config";
 
 interface HslColor {
@@ -119,6 +121,13 @@ export function ColorMatchGame({
   const handleValidate = () => {
     if (revealed) return;
     const acc = computeColorAccuracy(target, { h: hue, s: sat, l: light });
+    if (acc >= 80) {
+      sfx.playSuccess();
+    } else if (acc >= 55) {
+      sfx.playPop();
+    } else {
+      sfx.playError();
+    }
     setLastAccuracy(acc);
     setRevealed(true);
     setRoundDetails((prev) => [
@@ -339,18 +348,16 @@ export function ColorMatchGame({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleNextOrFinish}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#181A1F] bg-[#181A1F] px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#4B5563] active:translate-y-[2px]"
-              >
-                <span>
-                  {roundIdx + 1 < TOTAL_ROUNDS
-                    ? "Nuance suivante"
-                    : "Voir le bilan"}
-                </span>
-                <ArrowRight size={15} />
-              </button>
+              <GameContinueBar
+                label={
+                  roundIdx + 1 < TOTAL_ROUNDS
+                    ? "Manche suivante"
+                    : "Voir le score final"
+                }
+                summary={`Précision : ${lastAccuracy}% (${targetHex} vs ${userHex})`}
+                tone="light"
+                onContinue={handleNextOrFinish}
+              />
             </div>
           )}
         </div>

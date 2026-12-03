@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, Eraser } from "lucide-react";
+import { Check, Eraser } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import datasetsData from "./datasets.json";
 import { EXTRAPLOT_CONFIG } from "./config";
 
@@ -338,6 +340,11 @@ export function ExtraplotGame({
         requestAnimationFrame(animateReveal);
       } else {
         setPhase("revealed");
+        if (accuracyPct >= 65) {
+          sfx.playSuccess();
+        } else {
+          sfx.playPop();
+        }
         setRoundDetails((prev) => [
           ...prev,
           {
@@ -452,9 +459,9 @@ export function ExtraplotGame({
         </div>
 
         {/* Actions & Résultat */}
-        <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="mt-4">
           {phase === "drawing" ? (
-            <>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => resetRoundState(currentDs)}
@@ -477,38 +484,26 @@ export function ExtraplotGame({
                     : "Tracez jusqu'à droite"}
                 </span>
               </button>
-            </>
+            </div>
+          ) : phase === "revealing" ? (
+            <p className="font-mono text-2xl font-bold text-[#1D4ED8]">
+              {displayPct}%{" "}
+              <span className="text-xs font-medium text-[#595E6B]">
+                de précision
+              </span>
+            </p>
           ) : (
-            <>
-              <div>
-                <p className="font-mono text-2xl font-bold text-[#1D4ED8]">
-                  {displayPct}%{" "}
-                  <span className="text-xs font-medium text-[#595E6B]">
-                    de précision
-                  </span>
-                </p>
-                {phase === "revealed" ? (
-                  <p className="mt-0.5 text-xs text-[#595E6B]">
-                    {currentDs.note} (score : {targetPct}%)
-                  </p>
-                ) : null}
-              </div>
-
-              {phase === "revealed" ? (
-                <button
-                  type="button"
-                  onClick={handleNextOrFinish}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#181A1F] bg-[#181A1F] px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#4B5563] active:translate-y-[2px]"
-                >
-                  <span>
-                    {roundIdx + 1 < TOTAL_ROUNDS
-                      ? "Courbe suivante"
-                      : "Voir le bilan"}
-                  </span>
-                  <ArrowRight size={15} />
-                </button>
-              ) : null}
-            </>
+            <GameContinueBar
+              label={
+                roundIdx + 1 < TOTAL_ROUNDS
+                  ? "Manche suivante"
+                  : "Voir le score final"
+              }
+              summary={`Précision : ${targetPct}%`}
+              subtext={currentDs.note}
+              tone="light"
+              onContinue={handleNextOrFinish}
+            />
           )}
         </div>
       </div>

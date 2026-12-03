@@ -328,7 +328,18 @@ export function ResultScreen({
           {resultP1.sharePattern ? (
             <TactileButton variant="ghost" size="sm" onClick={handleCopyPattern}>
               {copiedPattern ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copiedPattern ? "Résultat copié" : "Partager le résultat"}</span>
+              <span>
+                {(() => {
+                  const isGridGame =
+                    resultP1.gameId === "wordle-fr" ||
+                    resultP1.gameId === "connexions" ||
+                    resultP1.gameId === "flagle";
+                  if (copiedPattern) {
+                    return isGridGame ? "Grille copiée" : "Score copié";
+                  }
+                  return isGridGame ? "Copier la grille" : "Copier mon score";
+                })()}
+              </span>
             </TactileButton>
           ) : (
             <span />

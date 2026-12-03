@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { Flag, Maximize2 } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import {
   distanceKm,
   getGeoCountries,
@@ -56,6 +58,7 @@ export function GlobeChaudFroidGame({
     y: 0,
   });
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
 
@@ -63,6 +66,7 @@ export function GlobeChaudFroidGame({
     setGuesses([]);
     setCamera({ scale: 1, x: 0, y: 0 });
     setFinished(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
   }, [target, seed]);
 
@@ -103,32 +107,36 @@ export function GlobeChaudFroidGame({
       ? Math.max(300, Math.min(1000, Math.round(1000 - Math.max(0, count - 3) * 65)))
       : 0;
 
-    setTimeout(() => {
-      onComplete({
-        gameId: GLOBE_CHAUD_FROID_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won,
-        durationMs,
-        primaryMetric: won ? `${count} essais` : "Abandon",
-        tieBreaker: won ? count : 999,
-        sharePattern: finalGuesses
-          .slice(-8)
-          .map((g) => (g.isMatch ? "🟩" : g.km < 2200 ? "🟥" : g.km < 6000 ? "🟧" : "🟨"))
-          .join(""),
-        answerRevealed: target.name,
-        rounds: [
-          {
-            label: "Chaud / Froid",
-            score,
-            won,
-            metric: won ? `${count} essais` : "Abandon",
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
-    }, 1300);
+    if (won) {
+      sfx.playStamp();
+    } else {
+      sfx.playError();
+    }
+
+    setPendingResult({
+      gameId: GLOBE_CHAUD_FROID_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won,
+      durationMs,
+      primaryMetric: won ? `${count} essais` : "Abandon",
+      tieBreaker: won ? count : 999,
+      sharePattern: finalGuesses
+        .slice(-8)
+        .map((g) => (g.isMatch ? "🟩" : g.km < 2200 ? "🟥" : g.km < 6000 ? "🟧" : "🟨"))
+        .join(""),
+      answerRevealed: target.name,
+      rounds: [
+        {
+          label: "Chaud / Froid",
+          score,
+          won,
+          metric: won ? `${count} essais` : "Abandon",
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    });
   };
 
   const handleSelectCountry = (picked: GeoCountry) => {
@@ -142,6 +150,8 @@ export function GlobeChaudFroidGame({
 
     if (isMatch) {
       finalize(true, nextGuesses);
+    } else {
+      sfx.playPop();
     }
   };
 
@@ -244,6 +254,20 @@ export function GlobeChaudFroidGame({
       </div>
 
       {/* Autocomplétion pays */}
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`Pays mystère : ${target.name}`}
+          subtext={
+            pendingResult.won
+              ? `Trouvé en ${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`
+              : "Pays localisé en vert sur la carte."
+          }
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
+
       <CountryAutocomplete
         countries={allCountries}
         excludeIsos={guessedIsos}

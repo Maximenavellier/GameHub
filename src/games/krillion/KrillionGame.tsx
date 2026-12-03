@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Lightbulb, Sparkles, XCircle } from "lucide-react";
+import { Lightbulb, Sparkles, XCircle } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import puzzlesData from "./puzzles.json";
 import { KRILLION_CONFIG } from "./config";
 import { PixelTrack, type CarMood } from "./PixelTrack";
@@ -103,6 +105,11 @@ export function KrillionGame({
       setTotalPoints((p) => p + earned);
       setTrackProgress((p) => Math.min(0.88, p + advance));
       setCarMood(mood);
+      if (isTurbo) {
+        sfx.playBoost();
+      } else {
+        sfx.playPop();
+      }
       setRoundDetails((prev) => [
         ...prev,
         {
@@ -113,6 +120,7 @@ export function KrillionGame({
         },
       ]);
     } else {
+      sfx.playError();
       const nextElim = [...eliminated, idx];
       setEliminated(nextElim);
 
@@ -265,34 +273,21 @@ export function KrillionGame({
 
         {/* Bouton manche suivante */}
         {roundResolved ? (
-          <div className="mt-4 flex flex-col justify-between gap-3 rounded-lg border-2 border-[#2D3761] bg-[#121629] px-4 py-3 sm:flex-row sm:items-center">
-            <p className="font-mono text-xs font-bold">
-              {roundResolved.won ? (
-                <span className="text-[#4ADE80]">
-                  Bravo ! +{roundResolved.points} pts
-                  {roundResolved.mood === "turbo" ? " (TURBO !)" : ""}
-                </span>
-              ) : (
-                <span className="text-[#F87171]">
-                  Raté ! La réponse était{" "}
-                  <strong className="text-white">
-                    {currentPuzzle.choices[currentPuzzle.answerIndex]}
-                  </strong>
-                  .
-                </span>
-              )}
-            </p>
-
-            <button
-              type="button"
-              onClick={handleNextOrFinish}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border-2 border-[#0A0D1C] bg-[#FACC15] px-4 py-2 font-pixel text-[11px] text-[#0A0D1C] shadow-[0_3px_0_0_#A16207] active:translate-y-[2px]"
-            >
-              <span>
-                {roundIdx + 1 < puzzles.length ? "SUIVANT" : "ARRIVÉE"}
-              </span>
-              <ArrowRight size={14} />
-            </button>
+          <div className="mt-4">
+            <GameContinueBar
+              label={
+                roundIdx + 1 < puzzles.length
+                  ? "Manche suivante"
+                  : "Voir le score final"
+              }
+              summary={
+                roundResolved.won
+                  ? `Bravo ! +${roundResolved.points} pts${roundResolved.mood === "turbo" ? " (TURBO !)" : ""}`
+                  : `Raté ! La réponse était « ${currentPuzzle.choices[currentPuzzle.answerIndex]} ».`
+              }
+              tone="pixel"
+              onContinue={handleNextOrFinish}
+            />
           </div>
         ) : null}
       </div>

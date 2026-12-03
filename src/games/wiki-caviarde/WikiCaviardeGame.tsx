@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Flag, Send, Sparkles } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import articlesData from "./articles.json";
 import { WIKI_CAVIARDE_CONFIG } from "./config";
 
@@ -98,6 +100,7 @@ export function WikiCaviardeGame({
   >({});
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -179,29 +182,33 @@ export function WikiCaviardeGame({
       ? Math.max(350, Math.min(1000, Math.round(1000 - Math.max(0, guessCount - 8) * 14)))
       : 0;
 
-    setTimeout(() => {
-      onComplete({
-        gameId: WIKI_CAVIARDE_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won: isWin,
-        durationMs,
-        primaryMetric: isWin ? `${guessCount} mots` : "Abandon",
-        tieBreaker: isWin ? guessCount : 999,
-        sharePattern: isWin ? `📄 Wiki-Caviardé trouvé en ${guessCount} essais` : "📄 Abandon",
-        answerRevealed: displayTitle,
-        rounds: [
-          {
-            label: "Wiki-Caviardé",
-            score,
-            won: isWin,
-            metric: isWin ? `${guessCount} essais` : "Abandon",
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
-    }, 1700);
+    if (isWin) {
+      sfx.playSuccess();
+    } else {
+      sfx.playError();
+    }
+
+    setPendingResult({
+      gameId: WIKI_CAVIARDE_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won: isWin,
+      durationMs,
+      primaryMetric: isWin ? `${guessCount} mots` : "Abandon",
+      tieBreaker: isWin ? guessCount : 999,
+      sharePattern: isWin ? `📄 Wiki-Caviardé trouvé en ${guessCount} essais` : "📄 Abandon",
+      answerRevealed: displayTitle,
+      rounds: [
+        {
+          label: "Wiki-Caviardé",
+          score,
+          won: isWin,
+          metric: isWin ? `${guessCount} essais` : "Abandon",
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    });
   };
 
   const handleSubmitWord = (e: React.FormEvent) => {
@@ -241,6 +248,7 @@ export function WikiCaviardeGame({
     setWarmHints(nextWarm);
 
     if (newlyFound.size > 0) {
+      sfx.playPop();
       setTimeout(() => setFreshIds(new Set()), 650);
     }
 
@@ -366,6 +374,20 @@ export function WikiCaviardeGame({
           <span>Tester</span>
         </button>
       </form>
+
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Article « ${displayTitle} » déclassifié en ${guesses.length} essais !`
+              : `Article révélé : « ${displayTitle} »`
+          }
+          subtext="Prenez le temps de lire l'article complet ci-dessous avant de continuer."
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
 
       {/* Feuille d'archive Wikipédia */}
       <article className="rounded-2xl border-2 border-[#1C1E22] bg-[#FBF8F1] p-5 shadow-[0_6px_0_0_#1C1E22] sm:p-7">

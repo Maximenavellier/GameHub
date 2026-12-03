@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUp, Flag, Lightbulb } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { pickMovieForSeed } from "@/games/cinema-shared/tmdb";
 import type { CinemaMovie } from "@/games/cinema-shared/types";
 import { MovieAutocomplete } from "@/games/cinema-shared/MovieAutocomplete";
@@ -42,6 +44,7 @@ export function CineDeductionGame({
 
   const [rows, setRows] = useState<GuessRow[]>([]);
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
   const [showClap, setShowClap] = useState(false);
   const [showClue, setShowClue] = useState(false);
   const startedAtRef = useRef<number>(Date.now());
@@ -49,6 +52,7 @@ export function CineDeductionGame({
   useEffect(() => {
     setRows([]);
     setFinished(false);
+    setPendingResult(null);
     setShowClap(false);
     setShowClue(false);
     startedAtRef.current = Date.now();
@@ -64,41 +68,42 @@ export function CineDeductionGame({
     const durationMs = Date.now() - startedAtRef.current;
     const score = computeDeductionScore(won, finalRows.length, durationMs, finalRows);
 
-    const emit = () =>
-      onComplete({
-        gameId: CINE_DEDUCTION_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won,
-        durationMs,
-        primaryMetric: won
-          ? `${finalRows.length}/${MAX_DEDUCTION_ATTEMPTS} essais`
-          : "Abandon / Échec",
-        tieBreaker: won ? finalRows.length : MAX_DEDUCTION_ATTEMPTS + 1,
-        sharePattern: buildDeductionSharePattern(finalRows),
-        answerRevealed: `${targetMovie.title} (${targetMovie.year})`,
-        rounds: [
-          {
-            label: "Ciné-Déduction",
-            score,
-            won,
-            metric: won
-              ? `${finalRows.length}/${MAX_DEDUCTION_ATTEMPTS}`
-              : `X/${MAX_DEDUCTION_ATTEMPTS}`,
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
+    const res: GameResult = {
+      gameId: CINE_DEDUCTION_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won,
+      durationMs,
+      primaryMetric: won
+        ? `${finalRows.length}/${MAX_DEDUCTION_ATTEMPTS} essais`
+        : "Abandon / Échec",
+      tieBreaker: won ? finalRows.length : MAX_DEDUCTION_ATTEMPTS + 1,
+      sharePattern: buildDeductionSharePattern(finalRows),
+      answerRevealed: `${targetMovie.title} (${targetMovie.year})`,
+      rounds: [
+        {
+          label: "Ciné-Déduction",
+          score,
+          won,
+          metric: won
+            ? `${finalRows.length}/${MAX_DEDUCTION_ATTEMPTS}`
+            : `X/${MAX_DEDUCTION_ATTEMPTS}`,
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    };
 
     if (won) {
+      sfx.playClap();
       setShowClap(true);
       setTimeout(() => {
         setShowClap(false);
-        emit();
-      }, 1550);
+        setPendingResult(res);
+      }, 1300);
     } else {
-      setTimeout(emit, 700);
+      sfx.playError();
+      setPendingResult(res);
     }
   };
 
@@ -112,6 +117,8 @@ export function CineDeductionGame({
       finishGame(true, nextRows);
     } else if (nextRows.length >= MAX_DEDUCTION_ATTEMPTS) {
       finishGame(false, nextRows);
+    } else {
+      sfx.playFlip();
     }
   };
 
@@ -119,6 +126,7 @@ export function CineDeductionGame({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E0B04B]/60 to-transparent" />
       <VictoryClap visible={showClap} title={targetMovie.title} />
 
       {/* Bandeau ticket supérieur */}
@@ -281,6 +289,20 @@ export function CineDeductionGame({
           ))}
         </div>
       )}
+
+      {pendingResult ? (
+        <GameContinueBar
+          tone="dark"
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Bravo ! ${targetMovie.title} (${targetMovie.year})`
+              : `Réponse : ${targetMovie.title} (${targetMovie.year})`
+          }
+          subtext={`Réalisé par ${targetMovie.director} • ${targetMovie.country} • ${targetMovie.runtime} min`}
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
     </div>
   );
 }

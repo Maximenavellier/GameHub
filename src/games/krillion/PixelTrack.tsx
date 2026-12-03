@@ -33,7 +33,7 @@ export function PixelTrack({ progress, mood, roundLabel }: PixelTrackProps) {
           }
         >
           {mood === "turbo"
-            ? "TURBO BOOST !"
+            ? "TURBO !"
             : mood === "cruise"
               ? "EN ROUTE !"
               : mood === "stall"
@@ -44,6 +44,27 @@ export function PixelTrack({ progress, mood, roundLabel }: PixelTrackProps) {
 
       {/* Scène pixel-art */}
       <div className="relative h-20 w-full overflow-hidden rounded-lg border-2 border-[#252D4F] bg-[#161E3A]">
+        {/* Étoiles & reliefs pixelisés 16-bit */}
+        <span aria-hidden="true" className="absolute left-[9%] top-2 h-1 w-1 bg-[#FACC15]/80" />
+        <span aria-hidden="true" className="absolute left-[37%] top-1.5 h-1 w-1 bg-white/70" />
+        <span aria-hidden="true" className="absolute left-[76%] top-2.5 h-1 w-1 bg-[#38BDF8]/80" />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-9 left-[6%] h-4 w-12 bg-[#1D274B]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-9 left-[10%] h-6 w-6 bg-[#1D274B]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-9 left-[46%] h-5 w-14 bg-[#1D274B]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-9 left-[72%] h-4 w-10 bg-[#1D274B]"
+        />
+
         {/* Nuages pixelisés */}
         <div
           aria-hidden="true"

@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Clock, Flag, Zap } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import gridsData from "./grids.json";
 import { SPEEDQUIZ_CONFIG } from "./config";
 
@@ -97,10 +99,13 @@ export function SpeedQuizGame({
     setInputVal("");
     setTimeLeft(grid.durationSec);
     setFinished(false);
+    setPendingResult(null);
     completedRef.current = false;
     startedAtRef.current = Date.now();
     setTimeout(() => inputRef.current?.focus(), 60);
   }, [grid, seed]);
+
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const finalize = useCallback(
     (foundCount: number, remainingSec: number) => {
@@ -120,30 +125,34 @@ export function SpeedQuizGame({
       );
       const durationMs = Date.now() - startedAtRef.current;
 
-      setTimeout(() => {
-        onComplete({
-          gameId: SPEEDQUIZ_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore,
-          won: ratio >= 0.7,
-          durationMs,
-          primaryMetric: `${foundCount}/${total} réponses`,
-          sharePattern: `⚡ ${grid.title} : ${foundCount}/${total}`,
-          answerRevealed: `${foundCount}/${total} sur « ${grid.title} »`,
-          rounds: [
-            {
-              label: grid.title,
-              score: normalizedScore,
-              won: ratio >= 0.7,
-              metric: `${foundCount}/${total}`,
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 1200);
+      if (ratio >= 0.7) {
+        sfx.playSuccess();
+      } else {
+        sfx.playError();
+      }
+
+      setPendingResult({
+        gameId: SPEEDQUIZ_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore,
+        won: ratio >= 0.7,
+        durationMs,
+        primaryMetric: `${foundCount}/${total} réponses`,
+        sharePattern: `⚡ ${grid.title} : ${foundCount}/${total}`,
+        answerRevealed: `${foundCount}/${total} sur « ${grid.title} »`,
+        rounds: [
+          {
+            label: grid.title,
+            score: normalizedScore,
+            won: ratio >= 0.7,
+            metric: `${foundCount}/${total}`,
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
     },
-    [grid, mode, seed, onComplete]
+    [grid, mode, seed]
   );
 
   // Compte à rebours
@@ -175,6 +184,7 @@ export function SpeedQuizGame({
         setFoundIndices(nextSet);
         setLastFoundIdx(i);
         setInputVal("");
+        sfx.playPop();
 
         if (nextSet.size === grid.items.length) {
           finalize(nextSet.size, timeLeft);
@@ -271,6 +281,16 @@ export function SpeedQuizGame({
           ) : null}
         </div>
       </div>
+
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`}
+          subtext="Les réponses manquées sont affichées en rouge ci-dessous."
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
 
       {/* Grille des réponses */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">

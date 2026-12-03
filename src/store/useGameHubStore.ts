@@ -14,6 +14,7 @@ export type ThemeMode = "light" | "dark";
 
 interface GameHubState {
   theme: ThemeMode;
+  soundEnabled: boolean;
   profiles: {
     p1: PlayerProfile;
     p2: PlayerProfile;
@@ -27,6 +28,7 @@ interface GameHubState {
 
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  toggleSound: () => void;
   updateProfile: (
     playerId: "p1" | "p2",
     patch: Partial<Omit<PlayerProfile, "id">>
@@ -64,6 +66,7 @@ export const useGameHubStore = create<GameHubState>()(
   persist(
     (set) => ({
       theme: "light",
+      soundEnabled: true,
       profiles: DEFAULT_PROFILES,
       dailyCompletions: {},
       duelHistory: [],
@@ -73,6 +76,10 @@ export const useGameHubStore = create<GameHubState>()(
       toggleTheme: () =>
         set((state) => ({
           theme: state.theme === "light" ? "dark" : "light",
+        })),
+      toggleSound: () =>
+        set((state) => ({
+          soundEnabled: !state.soundEnabled,
         })),
 
       updateProfile: (playerId, patch) =>
@@ -120,6 +127,7 @@ export const useGameHubStore = create<GameHubState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         theme: state.theme,
+        soundEnabled: state.soundEnabled,
         profiles: state.profiles,
         dailyCompletions: state.dailyCompletions,
         duelHistory: state.duelHistory,

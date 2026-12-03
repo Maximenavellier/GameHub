@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Heart, Search, Sparkles } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import { Heart, RotateCw, Search, Sparkles } from "lucide-react";
+import type { GameProps, GameResult } from "@/types/game";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { seededPick, seededShuffle } from "@/lib/seed";
 import datasetsData from "./datasets.json";
 import { STATLAS_CONFIG } from "./config";
@@ -47,6 +49,8 @@ export function StatlasGame({
   const [searchQuery, setSearchQuery] = useState("");
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [shakeLives, setShakeLives] = useState(false);
 
   const startedAtRef = useRef<number>(Date.now());
@@ -57,6 +61,7 @@ export function StatlasGame({
     setSearchQuery("");
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     setShakeLives(false);
     startedAtRef.current = Date.now();
   }, [seed]);
@@ -86,36 +91,36 @@ export function StatlasGame({
     const totalAttempts = wrongIds.length + 1;
 
     if (isMatch) {
+      sfx.playBoost();
       setWon(true);
       setFinished(true);
       const scoreByTry = [1000, 720, 460];
       const score = scoreByTry[totalAttempts - 1] ?? 460;
       const durationMs = Date.now() - startedAtRef.current;
 
-      setTimeout(() => {
-        onComplete({
-          gameId: STATLAS_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore: score,
-          won: true,
-          durationMs,
-          primaryMetric: `${totalAttempts}/${MAX_ATTEMPTS} essais`,
-          tieBreaker: totalAttempts,
-          sharePattern: `${"🟥".repeat(wrongIds.length)}🟩`,
-          answerRevealed: targetDataset.title,
-          rounds: [
-            {
-              label: "Statlas 3D",
-              score,
-              won: true,
-              metric: `${totalAttempts}/${MAX_ATTEMPTS}`,
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 1500);
+      setPendingResult({
+        gameId: STATLAS_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore: score,
+        won: true,
+        durationMs,
+        primaryMetric: `${totalAttempts}/${MAX_ATTEMPTS} essais`,
+        tieBreaker: totalAttempts,
+        sharePattern: `${"🟥".repeat(wrongIds.length)}🟩`,
+        answerRevealed: targetDataset.title,
+        rounds: [
+          {
+            label: "Statlas 3D",
+            score,
+            won: true,
+            metric: `${totalAttempts}/${MAX_ATTEMPTS}`,
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
     } else {
+      sfx.playError();
       const nextWrong = [...wrongIds, choice.id];
       setWrongIds(nextWrong);
       setShakeLives(true);
@@ -124,29 +129,27 @@ export function StatlasGame({
       if (nextWrong.length >= MAX_ATTEMPTS) {
         setFinished(true);
         const durationMs = Date.now() - startedAtRef.current;
-        setTimeout(() => {
-          onComplete({
-            gameId: STATLAS_CONFIG.id,
-            mode,
-            seed,
-            normalizedScore: 0,
-            won: false,
-            durationMs,
-            primaryMetric: "Échec (0/3)",
-            tieBreaker: MAX_ATTEMPTS + 1,
-            sharePattern: "🟥🟥🟥",
-            answerRevealed: targetDataset.title,
-            rounds: [
-              {
-                label: "Statlas 3D",
-                score: 0,
-                won: false,
-                metric: "X/3",
-              },
-            ],
-            completedAt: new Date().toISOString(),
-          });
-        }, 1100);
+        setPendingResult({
+          gameId: STATLAS_CONFIG.id,
+          mode,
+          seed,
+          normalizedScore: 0,
+          won: false,
+          durationMs,
+          primaryMetric: "Échec (0/3)",
+          tieBreaker: MAX_ATTEMPTS + 1,
+          sharePattern: "🟥🟥🟥",
+          answerRevealed: targetDataset.title,
+          rounds: [
+            {
+              label: "Statlas 3D",
+              score: 0,
+              won: false,
+              metric: "X/3",
+            },
+          ],
+          completedAt: new Date().toISOString(),
+        });
       }
     }
   };
@@ -193,14 +196,29 @@ export function StatlasGame({
         </motion.div>
       </div>
 
-      {/* Conteneur Globe 3D + Tooltip pays survolé + Légende couleur */}
+      {/* Conteneur Globe 3D + Tooltip pays survolé + Auto-rotation + Légende */}
       <div className="relative overflow-hidden rounded-xl border-2 border-[#3A415C] bg-[#0B0E17] shadow-[0_6px_0_0_#070910]">
         <StatlasGlobe3D
           values={targetDataset.values}
           datasetKey={`${seed}-${targetDataset.id}`}
           celebrate={won}
+          autoRotate={autoRotate}
           onHoverCountry={setHovered}
         />
+
+        {/* Bouton discret Auto-rotation */}
+        <button
+          type="button"
+          onClick={() => setAutoRotate((v) => !v)}
+          className={`absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold transition-colors ${
+            autoRotate
+              ? "border-[#22C55E] bg-[#166534]/90 text-white"
+              : "border-[#3A415C] bg-[#11131D]/90 text-[#CBD5E1] hover:border-[#22C55E]"
+          }`}
+        >
+          <RotateCw size={12} />
+          <span>Auto-rotation : {autoRotate ? "ON" : "OFF"}</span>
+        </button>
 
         {/* Tooltip pays survolé */}
         <div className="pointer-events-none absolute left-3 top-3">
@@ -306,6 +324,20 @@ export function StatlasGame({
           </p>
         ) : null}
       </div>
+
+      {pendingResult ? (
+        <GameContinueBar
+          tone="pixel"
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `TROUVÉ : ${targetDataset.title}`
+              : `LA RÉPONSE ÉTAIT : ${targetDataset.title}`
+          }
+          subtext={targetDataset.note}
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
     </div>
   );
 }

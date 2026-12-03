@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Flame, Grid2X2, Moon, Sun } from "lucide-react";
+import { Flame, Grid2X2, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { GAME_CATEGORIES, type GameCategory } from "@/types/game";
 import { GAME_REGISTRY } from "@/games/registry";
 import {
@@ -36,6 +36,8 @@ export function HubClient() {
 
   const theme = useGameHubStore((s) => s.theme);
   const toggleTheme = useGameHubStore((s) => s.toggleTheme);
+  const soundEnabled = useGameHubStore((s) => s.soundEnabled);
+  const toggleSound = useGameHubStore((s) => s.toggleSound);
   const dailyCompletions = useGameHubStore((s) => s.dailyCompletions);
   const hasHydrated = useGameHubStore((s) => s.hasHydrated);
 
@@ -90,6 +92,20 @@ export function HubClient() {
                 {globalStreak} jour{globalStreak > 1 ? "s" : ""}
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={
+                soundEnabled
+                  ? "Couper les effets sonores"
+                  : "Activer les effets sonores"
+              }
+              title={soundEnabled ? "Sons activés" : "Sons coupés"}
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-2 border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </button>
 
             <button
               type="button"

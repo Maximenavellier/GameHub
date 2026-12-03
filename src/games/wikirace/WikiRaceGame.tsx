@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Flag, Footprints, Undo2 } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { WIKIRACE_CONFIG } from "./config";
 import { WIKIRACE_PAIRS } from "./pairs";
 
@@ -128,6 +130,7 @@ export function WikiRaceGame({
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -138,6 +141,7 @@ export function WikiRaceGame({
   useEffect(() => {
     setPathHistory([pair.start]);
     setFinished(false);
+    setPendingResult(null);
     setErrorMsg(null);
     startedAtRef.current = Date.now();
   }, [pair]);
@@ -151,33 +155,37 @@ export function WikiRaceGame({
         ? Math.max(250, Math.min(1000, 1000 - Math.max(0, totalClicks - 2) * 85))
         : 0;
 
-      setTimeout(() => {
-        onComplete({
-          gameId: WIKIRACE_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore: score,
-          won,
-          durationMs,
-          primaryMetric: won
-            ? `${totalClicks} clic${totalClicks > 1 ? "s" : ""}`
-            : "Abandon",
-          tieBreaker: won ? totalClicks : 999,
-          sharePattern: `${pair.start} → ${pair.target} (${totalClicks} clics)`,
-          answerRevealed: finalHistory.join(" → "),
-          rounds: [
-            {
-              label: `${pair.start} → ${pair.target}`,
-              score,
-              won,
-              metric: won ? `${totalClicks} clics` : "Abandon",
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 950);
+      if (won) {
+        sfx.playSuccess();
+      } else {
+        sfx.playError();
+      }
+
+      setPendingResult({
+        gameId: WIKIRACE_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore: score,
+        won,
+        durationMs,
+        primaryMetric: won
+          ? `${totalClicks} clic${totalClicks > 1 ? "s" : ""}`
+          : "Abandon",
+        tieBreaker: won ? totalClicks : 999,
+        sharePattern: `${pair.start} → ${pair.target} (${totalClicks} clics)`,
+        answerRevealed: finalHistory.join(" → "),
+        rounds: [
+          {
+            label: `${pair.start} → ${pair.target}`,
+            score,
+            won,
+            metric: won ? `${totalClicks} clics` : "Abandon",
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
     },
-    [mode, seed, onComplete, pair.start, pair.target]
+    [mode, seed, pair.start, pair.target]
   );
 
   // Charge l'article Wikipédia courant
@@ -215,6 +223,7 @@ export function WikiRaceGame({
 
   const handleLinkClick = (targetTitle: string) => {
     if (finished || loading) return;
+    sfx.playPop();
     const nextHistory = [...pathHistory, targetTitle];
     setPathHistory(nextHistory);
 
@@ -319,6 +328,20 @@ export function WikiRaceGame({
       </div>
 
       {/* Feuille encyclopédique interactive avec transition fluide */}
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={
+            pendingResult.won
+              ? `Objectif « ${pair.target} » atteint en ${pendingResult.primaryMetric} !`
+              : `Course interrompue (${pathHistory.length - 1} clics)`
+          }
+          subtext={`Parcours : ${pathHistory.join(" → ")}`}
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
+
       <div
         ref={scrollRef}
         className="h-[54dvh] min-h-[340px] overflow-y-auto rounded-2xl border-2 border-[#CBD5E1] bg-white p-5 shadow-sm sm:p-7"

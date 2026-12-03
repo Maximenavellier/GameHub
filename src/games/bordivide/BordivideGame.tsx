@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import type { FeatureCollection, Position } from "geojson";
-import { ArrowRight, Check, Eraser } from "lucide-react";
+import { Check, Eraser } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { BORDIVIDE_CONFIG } from "./config";
 import {
   BORDER_PAIRS,
@@ -442,6 +444,11 @@ export function BordivideGame({
         requestAnimationFrame(animate);
       } else {
         setPhase("revealed");
+        if (pts >= 550) {
+          sfx.playSuccess();
+        } else {
+          sfx.playPop();
+        }
         setRoundDetails((prev) => [
           ...prev,
           {
@@ -553,36 +560,48 @@ export function BordivideGame({
       </div>
 
       {/* Barre d'actions & verdict de manche */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-[#C9C0AA] bg-[#FFFDF8] p-4 sm:flex-row sm:items-center">
-        {phase === "drawing" ? (
-          <>
-            <p className="text-xs text-[#5C5647]">
-              Tracez à main levée la frontière entre{" "}
-              <strong className="text-[#1F2421]">{currentPair.a.name}</strong> et{" "}
-              <strong className="text-[#1F2421]">{currentPair.b.name}</strong>.
-            </p>
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setUserPoints([])}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#C9C0AA] bg-[#F7F3E9] px-3 py-2 text-xs font-semibold text-[#5C5647] hover:border-[#1F2421]"
-              >
-                <Eraser size={14} />
-                <span>Effacer</span>
-              </button>
-              <button
-                type="button"
-                disabled={userPoints.length < 4}
-                onClick={handleValidate}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#124634] bg-[#1F6F54] px-4 py-2 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#124634] active:translate-y-[2px] disabled:opacity-45"
-              >
-                <Check size={15} />
-                <span>Valider le tracé</span>
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
+      {phase === "revealed" ? (
+        <GameContinueBar
+          label={
+            roundIdx + 1 < TOTAL_ROUNDS
+              ? "Manche suivante"
+              : "Voir le score final"
+          }
+          summary={`Erreur moyenne : ${displayKm} km • ${roundScore}/1000`}
+          subtext={`Frontière entre ${currentPair.a.name} et ${currentPair.b.name}`}
+          tone="light"
+          onContinue={handleNextOrFinish}
+        />
+      ) : (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-[#C9C0AA] bg-[#FFFDF8] p-4 sm:flex-row sm:items-center">
+          {phase === "drawing" ? (
+            <>
+              <p className="text-xs text-[#5C5647]">
+                Tracez à main levée la frontière entre{" "}
+                <strong className="text-[#1F2421]">{currentPair.a.name}</strong> et{" "}
+                <strong className="text-[#1F2421]">{currentPair.b.name}</strong>.
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setUserPoints([])}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#C9C0AA] bg-[#F7F3E9] px-3 py-2 text-xs font-semibold text-[#5C5647] hover:border-[#1F2421]"
+                >
+                  <Eraser size={14} />
+                  <span>Effacer</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={userPoints.length < 4}
+                  onClick={handleValidate}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#124634] bg-[#1F6F54] px-4 py-2 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#124634] active:translate-y-[2px] disabled:opacity-45"
+                >
+                  <Check size={15} />
+                  <span>Valider le tracé</span>
+                </button>
+              </div>
+            </>
+          ) : (
             <div className="flex flex-wrap items-baseline gap-4">
               <div>
                 <span className="block text-[11px] text-[#5C5647]">
@@ -604,24 +623,9 @@ export function BordivideGame({
                 </span>
               </div>
             </div>
-
-            {phase === "revealed" ? (
-              <button
-                type="button"
-                onClick={handleNextOrFinish}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#124634] bg-[#1F6F54] px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#124634] active:translate-y-[2px]"
-              >
-                <span>
-                  {roundIdx + 1 < TOTAL_ROUNDS
-                    ? "Frontière suivante"
-                    : "Voir le bilan"}
-                </span>
-                <ArrowRight size={15} />
-              </button>
-            ) : null}
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

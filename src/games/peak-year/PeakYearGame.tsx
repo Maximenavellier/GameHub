@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, TrendingUp } from "lucide-react";
+import { Check, TrendingUp } from "lucide-react";
 import type { GameProps, RoundDetail } from "@/types/game";
 import { createPRNG, seededShuffle } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import trendsData from "./trends.json";
 import { PEAK_YEAR_CONFIG } from "./config";
 
@@ -127,6 +129,13 @@ export function PeakYearGame({
   const handleConfirm = () => {
     if (revealed || !currentItem) return;
     const pts = scoreForYearDiff(yearDiff);
+    if (yearDiff <= 1) {
+      sfx.playSuccess();
+    } else if (yearDiff <= 3) {
+      sfx.playPop();
+    } else {
+      sfx.playError();
+    }
     setRevealed(true);
     setTotalPoints((p) => p + pts);
     setRoundDetails((prev) => [
@@ -358,7 +367,7 @@ export function PeakYearGame({
           </div>
 
           {/* Action / Feedback */}
-          <div className="mt-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="mt-5">
             {!revealed ? (
               <button
                 type="button"
@@ -369,31 +378,21 @@ export function PeakYearGame({
                 <span>Valider {selectedYear}</span>
               </button>
             ) : (
-              <>
-                <div>
-                  <p className="font-display text-base font-bold text-[#111827]">
-                    {yearDiff === 0
-                      ? `Exact ! Pic en ${currentItem.peakYear} (+200 pts)`
-                      : `Pic en ${currentItem.peakYear} — écart de ${yearDiff} an${yearDiff > 1 ? "s" : ""} (+${scoreForYearDiff(yearDiff)} pts)`}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#4B5563]">
-                    {currentItem.note}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleNextOrFinish}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#1F2937] bg-[#6D28D9] px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#4C1D95] active:translate-y-[2px]"
-                >
-                  <span>
-                    {roundIdx + 1 < TOTAL_ROUNDS
-                      ? "Tendance suivante"
-                      : "Voir le bilan"}
-                  </span>
-                  <ArrowRight size={15} />
-                </button>
-              </>
+              <GameContinueBar
+                label={
+                  roundIdx + 1 < TOTAL_ROUNDS
+                    ? "Manche suivante"
+                    : "Voir le score final"
+                }
+                summary={
+                  yearDiff === 0
+                    ? `Exact ! Pic en ${currentItem.peakYear} (+200 pts)`
+                    : `Pic en ${currentItem.peakYear} — écart de ${yearDiff} an${yearDiff > 1 ? "s" : ""} (+${scoreForYearDiff(yearDiff)} pts)`
+                }
+                subtext={currentItem.note}
+                tone="light"
+                onContinue={handleNextOrFinish}
+              />
             )}
           </div>
         </div>

@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Delete, Flag, Shuffle, Sparkles } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import { LA_RUCHE_CONFIG } from "./config";
 import {
   buildValidWordsForHive,
@@ -78,6 +80,8 @@ export function LaRucheGame({
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "err" | "gold" } | null>(null);
   const [timeLeft, setTimeLeft] = useState(DUEL_DURATION_SEC);
   const [finished, setFinished] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
+  const [missedSample, setMissedSample] = useState<string[]>([]);
 
   const startedAtRef = useRef<number>(Date.now());
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,6 +102,8 @@ export function LaRucheGame({
     setToast(null);
     setTimeLeft(DUEL_DURATION_SEC);
     setFinished(false);
+    setPendingResult(null);
+    setMissedSample([]);
     completedRef.current = false;
     startedAtRef.current = Date.now();
   }, [hive, seed]);
@@ -121,7 +127,22 @@ export function LaRucheGame({
       const pangramCount = finalWords.filter((w) => isPangram(w, hive)).length;
       const durationMs = Date.now() - startedAtRef.current;
 
-      onComplete({
+      const missedPangrams = Array.from(validWords)
+        .filter((w) => isPangram(w, hive) && !finalWords.includes(w))
+        .slice(0, 2);
+      const missedLong = Array.from(validWords)
+        .filter((w) => !finalWords.includes(w) && !missedPangrams.includes(w))
+        .sort((a, b) => b.length - a.length)
+        .slice(0, 4);
+      setMissedSample([...missedPangrams, ...missedLong].slice(0, 5));
+
+      if (normalizedScore >= 400) {
+        sfx.playSuccess();
+      } else {
+        sfx.playPop();
+      }
+
+      setPendingResult({
         gameId: LA_RUCHE_CONFIG.id,
         mode,
         seed,
@@ -142,7 +163,7 @@ export function LaRucheGame({
         completedAt: new Date().toISOString(),
       });
     },
-    [geniusTarget, hive, mode, seed, onComplete, validWords.size]
+    [geniusTarget, hive, mode, seed, validWords]
   );
 
   // Chrono 3 min actif en mode Duel
@@ -195,8 +216,10 @@ export function LaRucheGame({
     setPoints(nextPts);
 
     if (pangram) {
+      sfx.playSuccess();
       showToast(`PANGRAMME ! +${earned} pts`, "gold");
     } else {
+      sfx.playPop();
       showToast(`+${earned} pt${earned > 1 ? "s" : ""}`, "ok");
     }
   }, [finished, input, hive, foundWords, validWords, points, showToast]);
@@ -467,6 +490,20 @@ export function LaRucheGame({
           )}
         </div>
       </div>
+
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000) sur ${validWords.size} mots possibles`}
+          subtext={
+            missedSample.length > 0
+              ? `Exemples de mots manqués : ${missedSample.join(" • ")}`
+              : undefined
+          }
+          tone="light"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
     </div>
   );
 }

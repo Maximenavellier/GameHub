@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowUp, Check, Send, Tag } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import productsData from "./products.json";
 import { JUSTE_PRIX_CONFIG } from "./config";
 
@@ -49,6 +51,7 @@ export function JustePrixGame({
   const [guesses, setGuesses] = useState<PriceGuess[]>([]);
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const startedAtRef = useRef<number>(Date.now());
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -58,6 +61,7 @@ export function JustePrixGame({
     setGuesses([]);
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
     setTimeout(() => inputRef.current?.focus(), 60);
   }, [product, seed]);
@@ -109,39 +113,45 @@ export function JustePrixGame({
         ? (scoreByTry[nextGuesses.length - 1] ?? 440)
         : Math.max(0, Math.round((1 - Math.min(1, bestAbsPct)) * 320));
 
-      setTimeout(() => {
-        onComplete({
-          gameId: JUSTE_PRIX_CONFIG.id,
-          mode,
-          seed,
-          normalizedScore: score,
-          won: isWin,
-          durationMs,
-          primaryMetric: isWin
-            ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
-            : `Écart ${Math.round(bestAbsPct * 100)}%`,
-          tieBreaker: isWin ? nextGuesses.length : MAX_ATTEMPTS + 1,
-          sharePattern: nextGuesses
-            .map((g) =>
-              g.status === "win"
-                ? "🟢"
-                : g.diffPct < 0
-                  ? "⬆️"
-                  : "⬇️"
-            )
-            .join(""),
-          answerRevealed: `${product.name} : ${formatEur(product.price)}`,
-          rounds: [
-            {
-              label: product.name,
-              score,
-              won: isWin,
-              metric: formatEur(product.price),
-            },
-          ],
-          completedAt: new Date().toISOString(),
-        });
-      }, 1500);
+      if (isWin) {
+        sfx.playCoin();
+      } else {
+        sfx.playError();
+      }
+
+      setPendingResult({
+        gameId: JUSTE_PRIX_CONFIG.id,
+        mode,
+        seed,
+        normalizedScore: score,
+        won: isWin,
+        durationMs,
+        primaryMetric: isWin
+          ? `${nextGuesses.length}/${MAX_ATTEMPTS} essais`
+          : `Écart ${Math.round(bestAbsPct * 100)}%`,
+        tieBreaker: isWin ? nextGuesses.length : MAX_ATTEMPTS + 1,
+        sharePattern: nextGuesses
+          .map((g) =>
+            g.status === "win"
+              ? "🟢"
+              : g.diffPct < 0
+                ? "⬆️"
+                : "⬇️"
+          )
+          .join(""),
+        answerRevealed: `${product.name} : ${formatEur(product.price)}`,
+        rounds: [
+          {
+            label: product.name,
+            score,
+            won: isWin,
+            metric: formatEur(product.price),
+          },
+        ],
+        completedAt: new Date().toISOString(),
+      });
+    } else {
+      sfx.playPop();
     }
   };
 
@@ -283,6 +293,22 @@ export function JustePrixGame({
             <span>Valider</span>
           </button>
         </form>
+
+        {pendingResult ? (
+          <div className="mt-4">
+            <GameContinueBar
+              label="Voir le score final"
+              summary={`Prix exact : ${formatEur(product.price)}`}
+              subtext={
+                pendingResult.won
+                  ? `Juste prix trouvé en ${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000)`
+                  : `Pas cette fois — ${pendingResult.primaryMetric}`
+              }
+              tone="light"
+              onContinue={() => onComplete(pendingResult)}
+            />
+          </div>
+        ) : null}
 
         {/* Ticket de caisse des essais */}
         {guesses.length > 0 ? (

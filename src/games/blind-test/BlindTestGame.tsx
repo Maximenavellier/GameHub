@@ -11,8 +11,10 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
-import type { GameProps } from "@/types/game";
+import type { GameProps, GameResult } from "@/types/game";
 import { seededPick } from "@/lib/seed";
+import { sfx } from "@/lib/sfx";
+import { GameContinueBar } from "@/components/play/GameContinueBar";
 import tracksData from "./tracks.json";
 import { BLIND_TEST_CONFIG } from "./config";
 
@@ -61,6 +63,7 @@ export function BlindTestGame({
   const [guessedIds, setGuessedIds] = useState<Set<string>>(new Set());
   const [finished, setFinished] = useState(false);
   const [won, setWon] = useState(false);
+  const [pendingResult, setPendingResult] = useState<GameResult | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const rafRef = useRef<number>(0);
@@ -95,6 +98,7 @@ export function BlindTestGame({
     setGuessedIds(new Set());
     setFinished(false);
     setWon(false);
+    setPendingResult(null);
     startedAtRef.current = Date.now();
 
     const term = `${targetTrack.artist} ${targetTrack.title}`;
@@ -192,41 +196,45 @@ export function BlindTestGame({
     const score = isWin ? (scoreByTry[attemptsUsed - 1] ?? 400) : 0;
     const durationMs = Date.now() - startedAtRef.current;
 
-    setTimeout(() => {
-      onComplete({
-        gameId: BLIND_TEST_CONFIG.id,
-        mode,
-        seed,
-        normalizedScore: score,
-        won: isWin,
-        durationMs,
-        primaryMetric: isWin
-          ? `${CLIP_DURATIONS[attemptsUsed - 1]}s (${attemptsUsed}/${MAX_ATTEMPTS})`
-          : "Non trouvé",
-        tieBreaker: isWin ? attemptsUsed : MAX_ATTEMPTS + 1,
-        sharePattern: finalGuesses
-          .map((g, i) =>
-            isWin && i === finalGuesses.length - 1
-              ? "🟩"
-              : g.artistMatch
-                ? "🟨"
-                : g.skipped
-                  ? "⬜"
-                  : "🟥"
-          )
-          .join(""),
-        answerRevealed: `${targetTrack.artist} — ${targetTrack.title}`,
-        rounds: [
-          {
-            label: "Blind Test",
-            score,
-            won: isWin,
-            metric: isWin ? `${attemptsUsed}/6` : "X/6",
-          },
-        ],
-        completedAt: new Date().toISOString(),
-      });
-    }, 1500);
+    if (isWin) {
+      sfx.playSuccess();
+    } else {
+      sfx.playError();
+    }
+
+    setPendingResult({
+      gameId: BLIND_TEST_CONFIG.id,
+      mode,
+      seed,
+      normalizedScore: score,
+      won: isWin,
+      durationMs,
+      primaryMetric: isWin
+        ? `${CLIP_DURATIONS[attemptsUsed - 1]}s (${attemptsUsed}/${MAX_ATTEMPTS})`
+        : "Non trouvé",
+      tieBreaker: isWin ? attemptsUsed : MAX_ATTEMPTS + 1,
+      sharePattern: finalGuesses
+        .map((g, i) =>
+          isWin && i === finalGuesses.length - 1
+            ? "🟩"
+            : g.artistMatch
+              ? "🟨"
+              : g.skipped
+                ? "⬜"
+                : "🟥"
+        )
+        .join(""),
+      answerRevealed: `${targetTrack.artist} — ${targetTrack.title}`,
+      rounds: [
+        {
+          label: "Blind Test",
+          score,
+          won: isWin,
+          metric: isWin ? `${attemptsUsed}/6` : "X/6",
+        },
+      ],
+      completedAt: new Date().toISOString(),
+    });
   };
 
   const handleSelectTrack = (track: TrackEntry) => {
@@ -249,6 +257,7 @@ export function BlindTestGame({
     } else if (nextGuesses.length >= MAX_ATTEMPTS) {
       finalize(false, nextGuesses.length, nextGuesses);
     } else {
+      sfx.playError();
       setAttemptIdx((i) => Math.min(MAX_ATTEMPTS - 1, i + 1));
     }
   };
@@ -260,6 +269,7 @@ export function BlindTestGame({
     if (nextGuesses.length >= MAX_ATTEMPTS) {
       finalize(false, nextGuesses.length, nextGuesses);
     } else {
+      sfx.playPop();
       setAttemptIdx((i) => Math.min(MAX_ATTEMPTS - 1, i + 1));
     }
   };
@@ -312,6 +322,38 @@ export function BlindTestGame({
               <span className="absolute h-3 w-3 rounded-full border border-[#161412] bg-[#161412]" />
             </div>
           </motion.div>
+
+          {/* Bras de lecture (tonearm) qui pivote sur le vinyle */}
+          <motion.svg
+            viewBox="0 0 90 150"
+            aria-hidden="true"
+            animate={{ rotate: isPlaying ? 8 : -20 }}
+            transition={{ type: "spring", stiffness: 110, damping: 16 }}
+            style={{ transformOrigin: "64px 24px" }}
+            className="pointer-events-none absolute -right-7 -top-2 z-20 h-36 w-24 sm:-right-9 sm:h-40"
+          >
+            <circle cx="64" cy="24" r="14" fill="#3B352D" stroke="#9E9589" strokeWidth="2.5" />
+            <circle cx="64" cy="24" r="6" fill="#E5A93C" />
+            <path
+              d="M64 24 L48 92 L26 118"
+              fill="none"
+              stroke="#D6CEC2"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="16"
+              y="114"
+              width="16"
+              height="10"
+              rx="2"
+              transform="rotate(-38 24 119)"
+              fill="#E5A93C"
+              stroke="#161412"
+              strokeWidth="1.5"
+            />
+          </motion.svg>
         </div>
 
         {/* Égaliseur studio animé */}
@@ -402,6 +444,20 @@ export function BlindTestGame({
           ) : null}
         </div>
       </div>
+
+      {pendingResult ? (
+        <GameContinueBar
+          label="Voir le score final"
+          summary={`${targetTrack.artist} — ${targetTrack.title}`}
+          subtext={
+            pendingResult.won
+              ? `Trouvé en ${pendingResult.primaryMetric} (${pendingResult.normalizedScore}/1000). Vous pouvez écouter 25s d'extrait.`
+              : `Extrait révélé ci-dessus. Vous pouvez lancer l'écoute de 25s.`
+          }
+          tone="dark"
+          onContinue={() => onComplete(pendingResult)}
+        />
+      ) : null}
 
       {/* Autocomplétion des 150+ titres */}
       <div className="relative">
